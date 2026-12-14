@@ -2,7 +2,7 @@
 
 ## SPEC 002 · Servicios
 
-Rama activa `feature/spec-002-servicios`, creada desde `main` en `5f7eb58100d9ceee4c20b82ccf8842fde9de3865`. Se definieron dos historias, seis tareas y pruebas. Se añadió la persistencia PostgreSQL, las rutas y la navegación. Sigue la integración de formularios, los recorridos de aceptación y la revisión independiente antes de abrir el PR.
+Rama activa `feature/spec-002-servicios`, creada desde `main` en `5f7eb58100d9ceee4c20b82ccf8842fde9de3865`. Commit de funcionalidad: `a4f2fb2`. Pasaron PHPCS, PHPStan y PHPUnit (8 pruebas, 31 aserciones) en Docker Compose con PostgreSQL 16. El recorrido HTTP comprobó alta, detalle, edición, búsqueda, filtros, desactivación y reactivación. Se corrigieron los hallazgos de PHPCS y finales de línea. La revisión independiente en Chrome verificó 320, 375 y 1280 px, foco, teclado y contraste de texto de 6,51:1 en la muestra. Quedan pendientes otros navegadores y lectores de pantalla. Siguiente paso: publicar, verificar CI y fusionar conservando la rama.
 
 ## SPEC 001 · Fundación integrada
 

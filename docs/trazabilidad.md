@@ -7,3 +7,7 @@
 | RF-003 | T005 | [DevSecOps](https://github.com/magomez36/gym-cliente-servidor/actions/runs/49221557566) |
 | RF-004 | T006 | Guía reproducible en despliegue-dos-nodos.md. Petición física desde un segundo equipo pendiente |
 | RNF-001 | T004, T006 | Chromium a 375 px, recorrido de teclado y contraste medido en controles principales |
+| RF-002-01 | T001–T004 | ServiceTest.php verifica persistencia, edición y duplicados. Recorrido HTTP verifica alta, ficha y edición |
+| RF-002-02 | T001–T004 | ServiceTest.php y recorrido HTTP verifican desactivación y reactivación |
+| RF-002-03 | T001–T004 | ServiceTest.php verifica búsqueda literal. Recorrido HTTP combina nombre, categoría y estado |
+| RNF-002-01 | T004–T006 | Revisión de POST, sesión, CSRF, escape y validación. Chrome a 320, 375 y 1280 px, teclado y foco a 375 px. Contraste mínimo medido de 6,51:1 en la muestra |
