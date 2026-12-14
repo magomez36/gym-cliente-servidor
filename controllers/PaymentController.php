@@ -1,91 +1,93 @@
 <?php
-/**
- * Controlador de Pagos
- * 
- * Este controlador maneja las peticiones HTTP del CLIENTE y coordina
- * la comunicación entre la VISTA (cliente) y el MODELO (servidor).
- */
 
-require_once __DIR__ . '/../models/Payment.php';
-require_once __DIR__ . '/../models/Member.php';
+namespace App;
 
-class PaymentController {
-    private $paymentModel;
-    private $memberModel;
-    
-    public function __construct() {
+class PaymentController
+{
+    private Payment $paymentModel;
+    private Member $memberModel;
+
+    public function __construct()
+    {
         $this->paymentModel = new Payment();
         $this->memberModel = new Member();
     }
-    
-    /**
-     * Maneja la petición GET del CLIENTE para listar pagos
-     */
-    public function index() {
-        // SERVIDOR: Obtiene datos de la base de datos
+
+    public function index(): void
+    {
         $payments = $this->paymentModel->getAll();
-        
-        // SERVIDOR: Genera respuesta HTML para el CLIENTE
-        require_once __DIR__ . '/../views/payments/index.php';
+        require __DIR__ . '/../views/payments/index.php';
     }
-    
+
+    public function create(): void
+    {
+        $this->showForm();
+    }
+
+    public function store(): void
+    {
+        $values = array_map(static fn (string $value): string => trim($value, " \t\n\r\v\f"), $_POST);
+        $values += ['payment_method' => 'cash'];
+        $errors = $this->validate($values);
+
+        if ($errors !== []) {
+            http_response_code(422);
+            $this->showForm($values, $errors);
+            return;
+        }
+
+        $values['member_id'] = (int) $values['member_id'];
+        $values['membership_type_id'] = (int) $values['membership_type_id'];
+        $this->paymentModel->create($values);
+        redirectTo('controller=payment&action=index&success=created');
+    }
+
     /**
-     * Maneja la petición GET del CLIENTE para mostrar formulario de creación
+     * @param array<string, string> $values
+     * @param array<string, string> $errors
      */
-    public function create() {
-        // SERVIDOR: Obtiene datos necesarios para el formulario
+    private function showForm(array $values = [], array $errors = []): void
+    {
         $members = $this->memberModel->getAll();
         $membershipTypes = $this->paymentModel->getMembershipTypes();
-        
-        $errors = [];
-        require_once __DIR__ . '/../views/payments/create.php';
+        require __DIR__ . '/../views/payments/create.php';
     }
-    
+
     /**
-     * Maneja la petición POST del CLIENTE para crear un nuevo pago
+     * @param array<string, string> $values
+     * @return array<string, string>
      */
-    public function store() {
-        // SERVIDOR: Valida datos recibidos del CLIENTE
-        $errors = $this->validate($_POST);
-        
-        if (empty($errors)) {
-            // SERVIDOR: Guarda en base de datos
-            $id = $this->paymentModel->create($_POST);
-            
-            // SERVIDOR: Redirige al CLIENTE
-            header('Location: /index.php?controller=payment&action=index&success=created');
-            exit;
-        }
-        
-        // SERVIDOR: Devuelve formulario con errores al CLIENTE
-        $members = $this->memberModel->getAll();
-        $membershipTypes = $this->paymentModel->getMembershipTypes();
-        require_once __DIR__ . '/../views/payments/create.php';
-    }
-    
-    /**
-     * SERVIDOR: Valida los datos recibidos del CLIENTE
-     */
-    private function validate($data) {
+    private function validate(array $values): array
+    {
         $errors = [];
-        
-        if (empty($data['member_id']) || !is_numeric($data['member_id'])) {
-            $errors['member_id'] = 'Debe seleccionar un miembro';
+
+        $memberId = $values['member_id'] ?? null;
+        if (!validId($memberId) || $this->memberModel->getById((int) $memberId) === false) {
+            $errors['member_id'] = 'Selecciona un miembro registrado.';
         }
-        
-        if (empty($data['membership_type_id']) || !is_numeric($data['membership_type_id'])) {
-            $errors['membership_type_id'] = 'Debe seleccionar un tipo de membresía';
+
+        $typeId = $values['membership_type_id'] ?? null;
+        if (!validId($typeId) || !$this->paymentModel->membershipTypeExists((int) $typeId)) {
+            $errors['membership_type_id'] = 'Selecciona un tipo de membresía disponible.';
         }
-        
-        if (empty($data['amount']) || !is_numeric($data['amount']) || $data['amount'] <= 0) {
-            $errors['amount'] = 'El monto debe ser un número mayor a 0';
+
+        $amount = $values['amount'] ?? '';
+        if (preg_match('/\A[0-9]{1,8}(?:\.[0-9]{1,2})?\z/', $amount) !== 1 || (float) $amount <= 0) {
+            $errors['amount'] = 'Ingresa un monto positivo de hasta 99999999,99 con un máximo de dos decimales.';
         }
-        
-        if (empty($data['payment_date'])) {
-            $errors['payment_date'] = 'La fecha de pago es requerida';
+
+        if (!validDate($values['payment_date'] ?? null)) {
+            $errors['payment_date'] = 'Ingresa una fecha de pago válida.';
         }
-        
+
+        if (!in_array($values['payment_method'], ['cash', 'card', 'transfer'], true)) {
+            $errors['payment_method'] = 'Selecciona un método de pago válido.';
+        }
+
+        if (preg_match('/\A[^\x00]*\z/u', $values['notes'] ?? '') !== 1) {
+            $errors['notes'] = 'Ingresa notas válidas.';
+        }
+
         return $errors;
     }
 }
-

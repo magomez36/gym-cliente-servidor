@@ -1,80 +1,81 @@
 <?php
-/**
- * Punto de Entrada Principal - Router
- * 
- * Este archivo actúa como el SERVIDOR que recibe todas las peticiones HTTP del CLIENTE.
- * 
- * Flujo Cliente-Servidor:
- * 1. CLIENTE (navegador) → Envía petición HTTP a este archivo
- * 2. SERVIDOR (este archivo) → Interpreta la URL y delega al controlador apropiado
- * 3. CONTROLADOR → Procesa la petición, accede al MODELO
- * 4. MODELO → Consulta/actualiza la base de datos
- * 5. CONTROLADOR → Genera respuesta HTML usando la VISTA
- * 6. SERVIDOR → Envía respuesta HTML al CLIENTE
- * 7. CLIENTE → Renderiza la respuesta en el navegador
- */
 
-// Configuración de rutas base
-define('BASE_PATH', dirname(__DIR__));
-define('PUBLIC_PATH', __DIR__);
+use App\AuthController;
+use App\ClassController;
+use App\InstructorController;
+use App\MemberController;
+use App\PaymentController;
 
-// Autocarga de clases
-spl_autoload_register(function ($class) {
-    $paths = [
-        BASE_PATH . '/models/' . $class . '.php',
-        BASE_PATH . '/controllers/' . $class . '.php',
-        BASE_PATH . '/config/' . $class . '.php'
-    ];
-    
-    foreach ($paths as $path) {
-        if (file_exists($path)) {
-            require_once $path;
-            break;
+require dirname(__DIR__) . '/vendor/autoload.php';
+
+ini_set('display_errors', '0');
+header('X-Content-Type-Options: nosniff');
+header('Referrer-Policy: same-origin');
+header('X-Frame-Options: DENY');
+header('Cache-Control: no-store');
+session_start([
+    'use_strict_mode' => 1,
+    'use_only_cookies' => 1,
+    'cookie_httponly' => true,
+    'cookie_secure' => getenv('APP_SECURE_COOKIE') !== '0',
+    'cookie_samesite' => 'Lax',
+]);
+
+$controllers = [
+    'member' => [MemberController::class, ['index', 'create', 'store', 'edit', 'update', 'delete']],
+    'class' => [ClassController::class, ['index', 'create', 'store', 'edit', 'update', 'delete']],
+    'instructor' => [InstructorController::class, ['index', 'create', 'store', 'edit', 'update', 'delete']],
+    'payment' => [PaymentController::class, ['index', 'create', 'store']],
+    'auth' => [AuthController::class, ['login', 'authenticate', 'logout']],
+];
+$module = $_GET['controller'] ?? 'member';
+$action = $_GET['action'] ?? 'index';
+if (!is_string($module) || !isset($controllers[$module]) || !in_array($action, $controllers[$module][1], true)) {
+    abortRequest(404, 'Página no encontrada.');
+}
+$method = in_array($action, ['store', 'update', 'delete', 'authenticate', 'logout'], true) ? 'POST' : 'GET';
+if ($_SERVER['REQUEST_METHOD'] !== $method) {
+    header('Allow: ' . $method);
+    abortRequest(405, 'Método no permitido.');
+}
+
+if (!empty($_SESSION['staff']) && time() - (int) ($_SESSION['last_seen'] ?? 0) > 1800) {
+    $_SESSION = [];
+    session_regenerate_id(true);
+}
+if (empty($_SESSION['staff']) && ($module !== 'auth' || $action === 'logout')) {
+    redirectTo('controller=auth&action=login');
+}
+if (!empty($_SESSION['staff'])) {
+    $_SESSION['last_seen'] = time();
+}
+if ($method === 'POST') {
+    if (!validCsrf($_POST['_csrf'] ?? null)) {
+        abortRequest(403, 'El formulario expiró. Vuelve a cargar la página.');
+    }
+    foreach ($_POST as $value) {
+        if (!is_string($value)) {
+            abortRequest(422, 'El formulario contiene un valor inválido.');
         }
     }
-});
-
-// SERVIDOR: Obtiene parámetros de la petición HTTP del CLIENTE
-$controllerName = $_GET['controller'] ?? 'member';
-$action = $_GET['action'] ?? 'index';
-
-// SERVIDOR: Mapea nombres de controladores a clases
-$controllers = [
-    'member' => 'MemberController',
-    'class' => 'ClassController',
-    'payment' => 'PaymentController'
-];
-
-// SERVIDOR: Valida que el controlador existe
-if (!isset($controllers[$controllerName])) {
-    die('Controlador no encontrado');
 }
-
-$controllerClass = $controllers[$controllerName];
-
-// SERVIDOR: Valida que la clase del controlador existe
-if (!class_exists($controllerClass)) {
-    die('Clase del controlador no encontrada: ' . $controllerClass);
-}
-
-// SERVIDOR: Crea instancia del controlador y ejecuta la acción
-try {
-    $controller = new $controllerClass();
-    
-    // SERVIDOR: Valida que el método existe
-    if (!method_exists($controller, $action)) {
-        die('Acción no encontrada: ' . $action);
+if (in_array($action, ['edit', 'update', 'delete'], true)) {
+    $id = $method === 'GET' ? ($_GET['id'] ?? null) : ($_POST['id'] ?? null);
+    if (!validId($id)) {
+        abortRequest(404, 'Registro no encontrado.');
     }
-    
-    // SERVIDOR: Ejecuta la acción del controlador
-    // La acción puede:
-    // - Acceder a modelos (base de datos)
-    // - Generar vistas (HTML para el CLIENTE)
-    // - Redirigir al CLIENTE a otra página
-    $controller->$action();
-    
-} catch (Exception $e) {
-    // SERVIDOR: Maneja errores y envía respuesta al CLIENTE
-    die('Error del servidor: ' . $e->getMessage());
 }
 
+try {
+    $controller = new $controllers[$module][0]();
+    $controller->$action();
+} catch (PDOException $error) {
+    if (in_array($error->getCode(), ['23505', '23503'], true)) {
+        abortRequest(409, 'El registro está duplicado o tiene datos relacionados.');
+    }
+    error_log('Fallo de PostgreSQL (' . $error->getCode() . ').');
+    abortRequest(500, 'No se pudo completar la solicitud.');
+} catch (Throwable $error) {
+    error_log((string) $error);
+    abortRequest(500, 'No se pudo completar la solicitud.');
+}

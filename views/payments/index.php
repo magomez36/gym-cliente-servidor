@@ -1,54 +1,44 @@
 <?php
-/**
- * Vista: Lista de Pagos
- * 
- * CLIENTE: Muestra los pagos recibidos del SERVIDOR
- */
-
-require_once __DIR__ . '/../layouts/header.php';
+require __DIR__ . '/../layouts/header.php';
+$methodLabels = ['cash' => 'Efectivo', 'card' => 'Tarjeta', 'transfer' => 'Transferencia'];
 ?>
 
-<h2>Gestión de Pagos</h2>
+<h2 id="payments-heading">Pagos</h2>
 
 <div class="actions">
-    <a href="/index.php?controller=payment&action=create" class="btn btn-primary">➕ Registrar Pago</a>
+    <a href="/index.php?controller=payment&amp;action=create" class="btn btn-primary">Registrar pago</a>
 </div>
 
-<table class="table">
+<table class="table" tabindex="0" aria-labelledby="payments-heading">
     <thead>
         <tr>
-            <th>ID</th>
-            <th>Miembro</th>
-            <th>Email</th>
-            <th>Tipo Membresía</th>
-            <th>Monto</th>
-            <th>Fecha Pago</th>
-            <th>Método</th>
+            <th scope="col">ID</th>
+            <th scope="col">Miembro</th>
+            <th scope="col">Correo electrónico</th>
+            <th scope="col">Tipo de membresía</th>
+            <th scope="col">Monto</th>
+            <th scope="col">Fecha de pago</th>
+            <th scope="col">Método</th>
         </tr>
     </thead>
     <tbody>
-        <?php if (empty($payments)): ?>
+        <?php if ($payments === []) : ?>
             <tr>
-                <td colspan="7" class="text-center">No hay pagos registrados</td>
+                <td colspan="7" class="text-center">No hay pagos registrados.</td>
             </tr>
-        <?php else: ?>
-            <?php foreach ($payments as $payment): ?>
-                <tr>
-                    <td><?php echo htmlspecialchars($payment['id']); ?></td>
-                    <td><?php echo htmlspecialchars($payment['member_name']); ?></td>
-                    <td><?php echo htmlspecialchars($payment['member_email']); ?></td>
-                    <td><?php echo htmlspecialchars($payment['membership_type_name']); ?></td>
-                    <td>$<?php echo number_format($payment['amount'], 2); ?></td>
-                    <td><?php echo htmlspecialchars($payment['payment_date']); ?></td>
-                    <td><?php echo htmlspecialchars($payment['payment_method']); ?></td>
-                </tr>
-            <?php endforeach; ?>
         <?php endif; ?>
+        <?php foreach ($payments as $payment) : ?>
+            <tr>
+                <td><?= e($payment['id']) ?></td>
+                <td><?= e($payment['member_name']) ?></td>
+                <td><?= e($payment['member_email']) ?></td>
+                <td><?= e($payment['membership_type_name']) ?></td>
+                <td><?= e('$' . number_format((float) $payment['amount'], 2)) ?></td>
+                <td><?= e($payment['payment_date']) ?></td>
+                <td><?= e($methodLabels[$payment['payment_method'] ?? ''] ?? 'Sin especificar') ?></td>
+            </tr>
+        <?php endforeach; ?>
     </tbody>
 </table>
 
-<?php require_once __DIR__ . '/../layouts/footer.php'; ?>
-
-
-
-
+<?php require __DIR__ . '/../layouts/footer.php'; ?>
