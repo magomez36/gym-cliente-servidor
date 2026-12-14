@@ -10,7 +10,7 @@ jobs:
   package:
     name: Empaquetar versión verificada
     runs-on: ubuntu-24.04
-    timeout-minutes: 5
+    timeout-minutes: 10
     steps:
       - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
         with:
@@ -24,6 +24,15 @@ jobs:
           for file in composer.json composer.lock public/index.php database/schema.sql; do
             test -s "$RUNNER_TEMP/pulso-package/$file"
           done
+
+      - name: Arrancar exclusivamente desde el paquete
+        run: |
+          docker build --build-arg COMPOSER_NO_DEV=1 -f Dockerfile -t pulso-package "$RUNNER_TEMP/pulso-package"
+          docker run --rm --detach --name pulso-package -p 127.0.0.1:18089:8080 pulso-package
+          trap 'docker stop pulso-package' EXIT
+          curl --fail --silent --show-error --retry 10 --retry-connrefused --retry-delay 1 \
+            'http://127.0.0.1:18089/?controller=auth&action=login' -o "$RUNNER_TEMP/package-login.html"
+          grep -Fq 'name="_csrf"' "$RUNNER_TEMP/package-login.html"
 
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
         if: github.ref == 'refs/heads/main'

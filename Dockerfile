@@ -10,6 +10,9 @@ RUN apt-get update \
 COPY --from=composer /usr/bin/composer /usr/local/bin/composer
 WORKDIR /app
 
+ARG COMPOSER_NO_DEV=0
+ENV COMPOSER_NO_DEV=${COMPOSER_NO_DEV}
+
 COPY composer.json composer.lock ./
 RUN composer install --no-interaction --prefer-dist --no-progress --no-scripts --no-autoloader
 
