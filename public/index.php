@@ -1,5 +1,6 @@
 <?php
 
+use App\AccessController;
 use App\AuthController;
 use App\ClassController;
 use App\DietController;
@@ -38,6 +39,7 @@ $controllers = [
     'diet' => [DietController::class, [
         'index', 'show', 'assigned', 'store', 'update', 'saveDietItem', 'deleteDietItem', 'assignDiet',
     ]],
+    'access' => [AccessController::class, ['index', 'checkIn', 'checkOut']],
     'auth' => [AuthController::class, ['login', 'authenticate', 'logout']],
 ];
 $module = $_GET['controller'] ?? 'member';
@@ -49,6 +51,7 @@ $writes = [
     'store', 'update', 'delete', 'toggle', 'assign', 'release', 'maintenance', 'authenticate', 'logout',
     'saveExercise', 'saveItem', 'deleteItem', 'assignRoutine',
     'saveDietItem', 'deleteDietItem', 'assignDiet',
+    'checkIn', 'checkOut',
 ];
 $method = in_array($action, $writes, true) ? 'POST' : 'GET';
 if ($_SERVER['REQUEST_METHOD'] !== $method) {

@@ -24,3 +24,7 @@
 | RF-005-02 | T001–T005 | DietTest.php cubre edición y restricciones de día, comida y cantidad. HTTP comprueba un alimento dominical con cantidad decimal |
 | RF-005-03 | T001–T005 | DietTest.php cubre asignación, duplicado, plan vacío y conservación de plantilla. HTTP comprueba la consulta asignada |
 | RNF-005-01 | T004–T006 | Validación de servidor, POST, sesión, CSRF, escape y rechazo de precisión superior a dos decimales. Chrome a 375 px con teclado, foco y contraste |
+| RF-006-01 | T001–T005 | AccessTest.php comprueba búsqueda, miembro inactivo y vigencia con fecha futura, vigente y caducada |
+| RF-006-02 | T001–T005 | AccessTest.php cubre entrada duplicada, salida, reingreso y rechazo del cierre obsoleto |
+| RF-006-03 | T001–T005 | AccessTest.php comprueba filtros UTC, consulta de tiempos y usuario de entrada y salida |
+| RNF-006-01 | T002–T006 | Dos conexiones verifican contención y unicidad. Sesión, POST y CSRF. HTTP comprueba filtros conservados y Chrome los recorre por teclado a 375 px |

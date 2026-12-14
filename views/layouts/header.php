@@ -23,6 +23,7 @@
                         'locker' => 'Casilleros',
                         'routine' => 'Rutinas',
                         'diet' => 'Alimentación',
+                        'access' => 'Accesos',
                     ];
                     foreach ($menu as $key => $label):
                     ?>
@@ -45,6 +46,8 @@
             'deleted' => 'Registro eliminado.',
             'activated' => 'Servicio activado.',
             'deactivated' => 'Servicio desactivado.',
+            'checkin' => 'Entrada registrada.',
+            'checkout' => 'Salida registrada.',
         ];
         $errorsByCode = ['not_found' => 'Registro no encontrado.', 'delete_failed' => 'No se pudo eliminar el registro.'];
         $feedback = $_GET['success'] ?? '';
