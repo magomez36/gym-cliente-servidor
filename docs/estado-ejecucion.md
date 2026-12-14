@@ -2,7 +2,7 @@
 
 ## SPEC 004 · Rutinas
 
-Rama activa `feature/spec-004-rutinas`, creada desde `main` en `086f945765abc710d2dabd773927a314c9e96538`. El avance recuperado quedó respaldado en `dd87635` y las vistas en `20bd738`. La revisión detectó una regresión de eliminación de miembros. Se corrigió con una clave foránea en cascada para el vínculo operativo y una prueba que comprueba que la plantilla se conserva. La migración sobre PostgreSQL 16, PHPCS, PHPStan y PHPUnit pasaron (14 pruebas, 72 aserciones). HTTP verificó catálogo, alta, sesión dominical, asignación y consulta. Pendiente: comprobación móvil y DevSecOps del PR antes de integrar.
+Rama activa `feature/spec-004-rutinas`, creada desde `main` en `086f945765abc710d2dabd773927a314c9e96538`. La revisión independiente cerró la regresión de eliminación de miembros en `6cca19d` y verificó las pruebas de orden y límites. La migración sobre PostgreSQL 16, PHPCS, PHPStan y PHPUnit pasaron (14 pruebas, 72 aserciones). HTTP verificó catálogo, alta, sesión dominical, asignación y consulta. Chrome comprobó las tres vistas a 375 px sin desbordamiento y midió el contraste de los controles. Sigue DevSecOps del PR y fusión mediante squash antes de crear la SPEC 005.
 
 ## SPEC 003 · Casilleros integrada
 
