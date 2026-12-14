@@ -31,4 +31,7 @@
 | RF-007-01 a RF-007-03 | T001 | ProductTest.php verifica catálogo, transacciones, reversión e historial. HTTP cubre SKU duplicado, stock insuficiente y ajuste obsoleto |
 | RF-007-04 | T003 | ProductTest.php verifica métricas y series. Capturas del tablero sobre PostgreSQL sembrado |
 | RNF-007-02 | T002, T004, T006 | 104 comprobaciones de Chrome y axe a 375 y 1440 px. Sin incidencias automatizadas reportadas. Dos pruebas de persistencia y fallback |
+| RF-007-06 | T008, T011 | check-auth.sh verifica la presentación para invitados sin datos internos, el 405 al hacer POST, las redirecciones protegidas, la raíz autenticada y el login con sesión. Capturas de la home y del login en ambos temas |
+| RNF-007-03 | T007, T011 | docs/recursos-visuales.md y CREDITOS.txt. El recorrido de Chromium no registra peticiones a otros orígenes ni recursos 404. El paquete sirve las fuentes, las imágenes y las licencias |
+| RNF-007-02 (refinamiento) | T007, T009–T011 | tests/theme.test.cjs (4 pruebas). 78 comprobaciones de axe y de interacción en Chromium a 375 y 1440 px en ambos temas, sin infracciones automatizadas |
 | RF-007-05 | T005–T006 | DemoSeederTest.php y dos ejecuciones en Compose. 25 productos creados la primera vez y cero en la segunda, con 60 movimientos conservados |

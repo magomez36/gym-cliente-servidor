@@ -32,7 +32,7 @@ require __DIR__ . '/../layouts/header.php';
     <table class="table" tabindex="0" aria-labelledby="product-history-heading">
         <thead>
             <tr>
-                <th scope="col">Fecha y hora</th>
+                <th scope="col">Fecha y hora (UTC)</th>
                 <th scope="col">Tipo</th>
                 <th scope="col">Stock anterior</th>
                 <th scope="col">Stock final</th>
@@ -43,7 +43,12 @@ require __DIR__ . '/../layouts/header.php';
         <tbody>
             <?php foreach ($history as $movement) : ?>
                 <tr>
-                    <td><?= e($movement['created_at']) ?></td>
+                    <?php
+                    $movedAt = (new DateTimeImmutable($movement['created_at']))->setTimezone(new DateTimeZone('UTC'));
+                    ?>
+                    <td>
+                        <time datetime="<?= e($movedAt->format(DATE_ATOM)) ?>"><?= e($movedAt->format('d/m/Y H:i')) ?></time>
+                    </td>
                     <td><?= e($movementKinds[$movement['kind']]) ?></td>
                     <td><?= e($movement['stock_before']) ?></td>
                     <td><?= e($movement['stock_after']) ?></td>
