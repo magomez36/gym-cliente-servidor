@@ -1,8 +1,12 @@
 # Estado de ejecución
 
-## SPEC 004 · Rutinas
+## SPEC 005 · Alimentación
 
-Rama activa `feature/spec-004-rutinas`, creada desde `main` en `086f945765abc710d2dabd773927a314c9e96538`. La revisión independiente cerró la regresión de eliminación de miembros en `6cca19d` y verificó las pruebas de orden y límites. La migración sobre PostgreSQL 16, PHPCS, PHPStan y PHPUnit pasaron (14 pruebas, 72 aserciones). HTTP verificó catálogo, alta, sesión dominical, asignación y consulta. Chrome comprobó las tres vistas a 375 px sin desbordamiento y midió el contraste de los controles. Sigue DevSecOps del PR y fusión mediante squash antes de crear la SPEC 005.
+Rama activa `feature/spec-005-dietas-semanales` desde `e799f52`. Implementación inicial respaldada en `d73dfd0`. La revisión motivó validar la precisión antes de persistir y ampliar la prueba del orden de comidas. Migración, PHPCS, PHPStan y PHPUnit pasaron con PostgreSQL 16 (20 pruebas, 95 aserciones). HTTP verificó alta, registro decimal, asignación y consulta. Chrome verificó las vistas, teclado, foco y contraste a 375 px. Siguiente paso: comprobar DevSecOps del PR y fusionar con squash antes de SPEC 006.
+
+## SPEC 004 · Rutinas integrada
+
+[PR 4](https://github.com/magomez36/gym-cliente-servidor/pull/4) fusionado mediante squash en `e799f52`. Se conserva la rama. La revisión cerró la regresión de eliminación de miembros y verificó orden y límites. Pasaron migración, PHPCS, PHPStan, PHPUnit (14 pruebas y 72 aserciones), recorrido HTTP y teclado, foco y contraste en Chrome a 375 px. [DevSecOps del PR 4](https://github.com/magomez36/gym-cliente-servidor/actions/runs/49318462516)
 
 ## SPEC 003 · Casilleros integrada
 
