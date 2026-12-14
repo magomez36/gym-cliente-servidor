@@ -20,3 +20,7 @@
 | RF-004-02 | T001–T005 | RoutineTest.php comprueba edición semanal, descarte de día inválido y aislamiento de filas. Alta dominical por HTTP |
 | RF-004-03 | T001–T005 | RoutineTest.php comprueba asignación, duplicado y rechazo de rutina vacía. Consulta de la semana asignada por HTTP |
 | RNF-004-01 | T004–T006 | Validación de servidor y revisión de sesión, POST, CSRF y escape. PHPUnit, recorrido HTTP y Chrome a 375 px en listado, ficha y consulta |
+| RF-005-01 | T001–T005 | DietTest.php comprueba persistencia y actualización de la plantilla. Alta por HTTP |
+| RF-005-02 | T001–T005 | DietTest.php cubre edición y restricciones de día, comida y cantidad. HTTP comprueba un alimento dominical con cantidad decimal |
+| RF-005-03 | T001–T005 | DietTest.php cubre asignación, duplicado, plan vacío y conservación de plantilla. HTTP comprueba la consulta asignada |
+| RNF-005-01 | T004–T006 | Validación de servidor, POST, sesión, CSRF y escape. Revisión de navegador pendiente |

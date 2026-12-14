@@ -2,6 +2,7 @@
 
 use App\AuthController;
 use App\ClassController;
+use App\DietController;
 use App\InstructorController;
 use App\LockerController;
 use App\MemberController;
@@ -34,6 +35,9 @@ $controllers = [
     'routine' => [RoutineController::class, [
         'index', 'show', 'assigned', 'store', 'update', 'saveExercise', 'saveItem', 'deleteItem', 'assignRoutine',
     ]],
+    'diet' => [DietController::class, [
+        'index', 'show', 'assigned', 'store', 'update', 'saveDietItem', 'deleteDietItem', 'assignDiet',
+    ]],
     'auth' => [AuthController::class, ['login', 'authenticate', 'logout']],
 ];
 $module = $_GET['controller'] ?? 'member';
@@ -44,6 +48,7 @@ if (!is_string($module) || !isset($controllers[$module]) || !in_array($action, $
 $writes = [
     'store', 'update', 'delete', 'toggle', 'assign', 'release', 'maintenance', 'authenticate', 'logout',
     'saveExercise', 'saveItem', 'deleteItem', 'assignRoutine',
+    'saveDietItem', 'deleteDietItem', 'assignDiet',
 ];
 $method = in_array($action, $writes, true) ? 'POST' : 'GET';
 if ($_SERVER['REQUEST_METHOD'] !== $method) {
@@ -74,6 +79,7 @@ if ($method === 'POST') {
 $requiresId = [
     'show', 'edit', 'update', 'delete', 'toggle', 'assign', 'release', 'maintenance',
     'saveItem', 'deleteItem', 'assignRoutine',
+    'saveDietItem', 'deleteDietItem', 'assignDiet',
 ];
 if (in_array($action, $requiresId, true)) {
     $id = $method === 'GET' ? ($_GET['id'] ?? null) : ($_POST['id'] ?? null);

@@ -22,6 +22,7 @@
                         'service' => 'Servicios',
                         'locker' => 'Casilleros',
                         'routine' => 'Rutinas',
+                        'diet' => 'Alimentación',
                     ];
                     foreach ($menu as $key => $label):
                     ?>
