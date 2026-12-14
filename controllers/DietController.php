@@ -58,8 +58,7 @@ final class DietController
             || !$this->textValid($values['food'], 1, 120)
             || !$this->textValid($values['unit'], 1, 30)
             || !$this->textValid($values['notes'], 0, 1000)
-            || preg_match('/\A\d{1,6}(?:\.\d{1,2})?\z/', $amount) !== 1
-            || (float) $amount <= 0
+            || !Diet::validQuantity($amount)
         ) {
             $error = 'Revisa día, comida, alimento, unidad y observaciones. '
                 . 'La cantidad debe ser positiva, con hasta dos decimales.';

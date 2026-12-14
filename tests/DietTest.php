@@ -37,6 +37,11 @@ final class DietTest extends TestCase
             self::assertTrue($model->saveItem($plan, $item['id'], ['day_of_week' => 1, 'meal' => 'lunch'] + $row));
             self::assertSame('lunch', $model->items($plan)[0]['meal']);
             self::assertSame(1, $model->items($plan)[0]['day_of_week']);
+            self::assertTrue($model->saveItem($plan, null, ['meal' => 'dinner', 'day_of_week' => 1] + $row));
+            self::assertTrue($model->saveItem($plan, null, ['meal' => 'breakfast', 'day_of_week' => 1] + $row));
+            self::assertTrue($model->saveItem($plan, null, ['meal' => 'lunch', 'day_of_week' => 1, 'food' => 'Pera'] + $row));
+            self::assertSame(['breakfast', 'lunch', 'lunch', 'dinner'], array_column($model->items($plan), 'meal'));
+            self::assertSame(['Arroz', 'Arroz', 'Pera', 'Arroz'], array_column($model->items($plan), 'food'));
             self::assertTrue($model->update($plan, 'Plan actualizado ' . $tag, 'Ajuste'));
             self::assertTrue($model->assign($plan, $member));
             self::assertFalse($model->assign($plan, $member));
@@ -50,14 +55,18 @@ final class DietTest extends TestCase
     }
 
     #[DataProvider('invalidFoodRows')]
-    public function testDatabaseRejectsInvalidFoodRows(string $field, string|int $value): void
+    public function testPersistenceRejectsInvalidFoodRows(string $field, string|int $value): void
     {
         $db = Database::getInstance()->getConnection();
         $db->beginTransaction();
         try {
             $model = new Diet();
             $plan = $model->create('Plan límites ' . bin2hex(random_bytes(6)), '');
-            $this->expectExceptionCode('23514');
+            if ($field === 'quantity') {
+                $this->expectException(InvalidArgumentException::class);
+            } else {
+                $this->expectExceptionCode('23514');
+            }
             $model->saveItem($plan, null, [$field => $value] + [
                 'day_of_week' => 1, 'meal' => 'breakfast', 'food' => 'Avena', 'quantity' => '30', 'unit' => 'g',
                 'notes' => '',
@@ -72,6 +81,7 @@ final class DietTest extends TestCase
         return [
             'cantidad cero' => ['quantity', '0'],
             'cantidad no numérica especial' => ['quantity', 'NaN'],
+            'precisión excesiva' => ['quantity', '1.235'],
             'día fuera de rango' => ['day_of_week', 8],
             'comida desconocida' => ['meal', 'other'],
         ];

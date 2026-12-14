@@ -2,6 +2,7 @@
 
 namespace App;
 
+use InvalidArgumentException;
 use PDO;
 
 /**
@@ -74,6 +75,10 @@ final class Diet
     /** @param ItemData $data */
     public function saveItem(int $plan, ?int $item, array $data): bool
     {
+        if (!self::validQuantity($data['quantity'])) {
+            throw new InvalidArgumentException('La cantidad debe ser positiva y tener hasta dos decimales.');
+        }
+
         $params = [
             'plan' => $plan,
             'day_of_week' => $data['day_of_week'],
@@ -98,6 +103,11 @@ final class Diet
         $stmt = $this->db->prepare($sql);
         $stmt->execute($params);
         return $stmt->rowCount() === 1;
+    }
+
+    public static function validQuantity(string $quantity): bool
+    {
+        return preg_match('/\A\d{1,6}(?:\.\d{1,2})?\z/', $quantity) === 1 && (float) $quantity > 0;
     }
 
     public function deleteItem(int $plan, int $item): bool
