@@ -158,9 +158,23 @@ CREATE INDEX IF NOT EXISTS routine_items_exercise_idx ON routine_items (exercise
 
 CREATE TABLE IF NOT EXISTS routine_members (
     routine_id INTEGER NOT NULL REFERENCES routines(id) ON DELETE RESTRICT,
-    member_id INTEGER NOT NULL REFERENCES members(id) ON DELETE RESTRICT,
+    member_id INTEGER NOT NULL REFERENCES members(id) ON DELETE CASCADE,
     PRIMARY KEY (member_id, routine_id)
 );
+
+DO $$
+BEGIN
+    IF EXISTS (
+        SELECT 1 FROM pg_constraint
+        WHERE conrelid = 'routine_members'::regclass
+          AND conname = 'routine_members_member_id_fkey'
+          AND confdeltype <> 'c'
+    ) THEN
+        ALTER TABLE routine_members DROP CONSTRAINT routine_members_member_id_fkey;
+        ALTER TABLE routine_members ADD CONSTRAINT routine_members_member_id_fkey
+            FOREIGN KEY (member_id) REFERENCES members(id) ON DELETE CASCADE;
+    END IF;
+END $$;
 
 CREATE INDEX IF NOT EXISTS routine_members_routine_idx ON routine_members (routine_id);
 
