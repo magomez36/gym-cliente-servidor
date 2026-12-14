@@ -2,6 +2,8 @@
 
 Selecciona la siguiente fila del roadmap. Aplica Specify, Clarify, Plan, Tasks, Analyze, Implement y convergencia. Revisa el diff con la skill revisor-spec antes del PR. Actualiza trazabilidad y estado con evidencia.
 
+Después del squash conserva la rama original en local y en origin. La siguiente especificación parte de `main` actualizada y usa la única rama prevista por el roadmap. Mantén desactivado el borrado automático de ramas de GitHub.
+
 ## Definición de terminado
 
 - Criterios comprobados contra código y pruebas, con casos de error y regresión.
