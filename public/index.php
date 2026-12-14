@@ -3,6 +3,7 @@
 use App\AuthController;
 use App\ClassController;
 use App\InstructorController;
+use App\LockerController;
 use App\MemberController;
 use App\PaymentController;
 use App\ServiceController;
@@ -28,6 +29,7 @@ $controllers = [
     'instructor' => [InstructorController::class, ['index', 'create', 'store', 'edit', 'update', 'delete']],
     'payment' => [PaymentController::class, ['index', 'create', 'store']],
     'service' => [ServiceController::class, ['index', 'show', 'create', 'store', 'edit', 'update', 'toggle']],
+    'locker' => [LockerController::class, ['index', 'show', 'store', 'assign', 'release', 'maintenance']],
     'auth' => [AuthController::class, ['login', 'authenticate', 'logout']],
 ];
 $module = $_GET['controller'] ?? 'member';
@@ -35,7 +37,8 @@ $action = $_GET['action'] ?? 'index';
 if (!is_string($module) || !isset($controllers[$module]) || !in_array($action, $controllers[$module][1], true)) {
     abortRequest(404, 'Página no encontrada.');
 }
-$method = in_array($action, ['store', 'update', 'delete', 'toggle', 'authenticate', 'logout'], true) ? 'POST' : 'GET';
+$writes = ['store', 'update', 'delete', 'toggle', 'assign', 'release', 'maintenance', 'authenticate', 'logout'];
+$method = in_array($action, $writes, true) ? 'POST' : 'GET';
 if ($_SERVER['REQUEST_METHOD'] !== $method) {
     header('Allow: ' . $method);
     abortRequest(405, 'Método no permitido.');
@@ -61,7 +64,7 @@ if ($method === 'POST') {
         }
     }
 }
-if (in_array($action, ['show', 'edit', 'update', 'delete', 'toggle'], true)) {
+if (in_array($action, ['show', 'edit', 'update', 'delete', 'toggle', 'assign', 'release', 'maintenance'], true)) {
     $id = $method === 'GET' ? ($_GET['id'] ?? null) : ($_POST['id'] ?? null);
     if (!validId($id)) {
         abortRequest(404, 'Registro no encontrado.');

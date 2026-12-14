@@ -13,7 +13,17 @@
             <a class="logo" href="/">Pulso</a>
             <?php if (!empty($_SESSION['staff'])): ?>
                 <nav class="nav" aria-label="Operación">
-                    <?php foreach (['member' => 'Miembros', 'class' => 'Clases', 'instructor' => 'Instructores', 'payment' => 'Pagos', 'service' => 'Servicios'] as $key => $label): ?>
+                    <?php
+                    $menu = [
+                        'member' => 'Miembros',
+                        'class' => 'Clases',
+                        'instructor' => 'Instructores',
+                        'payment' => 'Pagos',
+                        'service' => 'Servicios',
+                        'locker' => 'Casilleros',
+                    ];
+                    foreach ($menu as $key => $label):
+                    ?>
                         <a href="/index.php?controller=<?= e($key) ?>" class="nav-link"
                             <?= ($_GET['controller'] ?? 'member') === $key ? 'aria-current="page"' : '' ?>><?= e($label) ?></a>
                     <?php endforeach; ?>

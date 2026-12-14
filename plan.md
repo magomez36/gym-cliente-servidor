@@ -7,8 +7,8 @@ La rama de cada fila se conserva localmente y en origin después del squash como
 | Spec | Rama | Dependencia de integración | Alcance | Estado |
 |---|---|---|---|---|
 | 001 | feature/spec-001-fundacion-devsecops | — | MVC, seguridad, instructores, diseño, CI y dos nodos | Integrada en 5f7eb58 · PR #1 |
-| 002 | feature/spec-002-servicios | 001 | Catálogo de servicios | En desarrollo |
-| 003 | feature/spec-003-casilleros | 002 | Casilleros e historial de asignación | Pendiente |
+| 002 | feature/spec-002-servicios | 001 | Catálogo de servicios | Integrada en 5ba84b3 · PR #2 |
+| 003 | feature/spec-003-casilleros | 002 | Casilleros e historial de asignación | En desarrollo |
 | 004 | feature/spec-004-rutinas | 003 | Ejercicios, rutinas y asignación | Pendiente |
 | 005 | feature/spec-005-dietas-semanales | 004 | Planes semanales y asignación | Pendiente |
 | 006 | feature/spec-006-accesos | 005 | Entradas y salidas físicas | Pendiente |
