@@ -20,7 +20,7 @@ final class AuthController
         if ($id !== null) {
             session_regenerate_id(true);
             $_SESSION = ['staff' => $id, 'last_seen' => time()];
-            redirectTo('controller=member');
+            redirectTo('controller=dashboard');
         }
 
         http_response_code(401);

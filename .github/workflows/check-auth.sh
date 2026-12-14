@@ -45,8 +45,11 @@ token=$(csrf_token)
 test -n "$token"
 printf 'username=recepcion&password=%s&_csrf=%s' "$password" "$token" |
   expect_status 303 '?controller=auth&action=authenticate' --data-binary @-
-expect_header "Location: /index.php$members_route"
+expect_header 'Location: /index.php?controller=dashboard'
 unset password
+
+expect_status 200 '?controller=dashboard'
+grep -Fq 'Resumen del gimnasio' "$work_dir/body"
 
 expect_status 200 "$members_route"
 token=$(csrf_token)

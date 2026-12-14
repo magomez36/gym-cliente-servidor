@@ -3,11 +3,13 @@
 use App\AccessController;
 use App\AuthController;
 use App\ClassController;
+use App\DashboardController;
 use App\DietController;
 use App\InstructorController;
 use App\LockerController;
 use App\MemberController;
 use App\PaymentController;
+use App\ProductController;
 use App\RoutineController;
 use App\ServiceController;
 
@@ -27,6 +29,7 @@ session_start([
 ]);
 
 $controllers = [
+    'dashboard' => [DashboardController::class, ['index']],
     'member' => [MemberController::class, ['index', 'create', 'store', 'edit', 'update', 'delete']],
     'class' => [ClassController::class, ['index', 'create', 'store', 'edit', 'update', 'delete']],
     'instructor' => [InstructorController::class, ['index', 'create', 'store', 'edit', 'update', 'delete']],
@@ -40,9 +43,10 @@ $controllers = [
         'index', 'show', 'assigned', 'store', 'update', 'saveDietItem', 'deleteDietItem', 'assignDiet',
     ]],
     'access' => [AccessController::class, ['index', 'checkIn', 'checkOut']],
+    'product' => [ProductController::class, ['index', 'show', 'store', 'update', 'moveStock']],
     'auth' => [AuthController::class, ['login', 'authenticate', 'logout']],
 ];
-$module = $_GET['controller'] ?? 'member';
+$module = $_GET['controller'] ?? 'dashboard';
 $action = $_GET['action'] ?? 'index';
 if (!is_string($module) || !isset($controllers[$module]) || !in_array($action, $controllers[$module][1], true)) {
     abortRequest(404, 'Página no encontrada.');
@@ -52,6 +56,7 @@ $writes = [
     'saveExercise', 'saveItem', 'deleteItem', 'assignRoutine',
     'saveDietItem', 'deleteDietItem', 'assignDiet',
     'checkIn', 'checkOut',
+    'moveStock',
 ];
 $method = in_array($action, $writes, true) ? 'POST' : 'GET';
 if ($_SERVER['REQUEST_METHOD'] !== $method) {
@@ -83,6 +88,7 @@ $requiresId = [
     'show', 'edit', 'update', 'delete', 'toggle', 'assign', 'release', 'maintenance',
     'saveItem', 'deleteItem', 'assignRoutine',
     'saveDietItem', 'deleteDietItem', 'assignDiet',
+    'moveStock',
 ];
 if (in_array($action, $requiresId, true)) {
     $id = $method === 'GET' ? ($_GET['id'] ?? null) : ($_POST['id'] ?? null);

@@ -1,5 +1,9 @@
 # Estado de ejecución
 
+## SPEC 007 · Productos y rediseño
+
+Rama activa `feature/spec-007-productos`, creada desde `e7f3c75` tras fusionar el PR 6. Se recuperaron esquema, modelo de inventario, rutas, pruebas preliminares y vistas iniciales. Sigue completar controlador y ficha, terminar los temas y el tablero, ejecutar el seeder aislado y verificar navegador y DevSecOps. El PR quedará abierto para revisión visual.
+
 ## SPEC 006 · Accesos
 
 Rama activa `feature/spec-006-accesos` desde `95256409d6481c3ac0898aa121678c3693a1da4d`. Checkpoint en `5ef0d0a`. La revisión cerró los hallazgos de filtros, aviso duplicado y competencia de entradas. Migración, PHPCS, PHPStan y PHPUnit pasaron con PostgreSQL 16 (21 pruebas, 117 aserciones). HTTP verificó búsqueda, entrada, salida, filtros conservados y confirmación única. Chrome comprobó búsqueda, filtros y navegación a 375 px. Siguiente paso: comprobar DevSecOps y fusionar antes de SPEC 007.
