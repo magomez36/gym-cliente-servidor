@@ -14,4 +14,4 @@
 - [x] T009 (C) Rediseñar el shell y el tablero con KPI, columnas, alertas, actividad y acciones sobre datos de PostgreSQL. Archivos: header.php, DashboardController.php, views/dashboard/ y dashboard.css.
 - [x] T010 (D) Adaptar los módulos con componentes compartidos: encabezados con foto selectiva, búsqueda de miembros, cuadrícula de casilleros, semanas por día, resúmenes de pagos y productos. Seeder revisado e idempotente. Prueba: MemberSearchTest.php.
 - [x] T011 (E) Ejecutar la suite funcional, el navegador y axe, la seguridad, el paquete y la demo. Resultados en docs/estado-ejecucion.md.
-- [ ] T012 (F) Publicar evidencias y capturas, actualizar el PR 7 y confirmar DevSecOps del último commit. Pendiente: aceptación visual del propietario.
+- [ ] T012 (F) Publicar evidencias y capturas, actualizar el PR 7 y confirmar DevSecOps del último commit. Capturas, PR y [DevSecOps de 239bbdb](https://github.com/magomez36/gym-cliente-servidor/actions/runs/49412552252) completados. Pendiente: aceptación visual del propietario.

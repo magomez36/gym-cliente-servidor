@@ -16,7 +16,9 @@ Verificaciones locales del 14 de diciembre de 2026 en el proyecto Compose desech
 - Seeder: una segunda ejecución informa `Productos demo creados: 0.` y la ejecución sin `PULSO_DEMO=1` termina con código 1. Recuentos: 40 miembros, 8 instructores, 12 clases, 80 pagos, 10 servicios, 30 casilleros, 35 ejercicios, 10 rutinas, 8 dietas, 150 visitas, 25 productos y 60 movimientos.
 - La demo `pulso-spec007-demo` se reconstruyó con `up --build --no-deps app`, conservando su volumen. Se añadió el operador local `revision` para la revisión; su contraseña no está en el repositorio.
 
-Pendiente: DevSecOps del último commit publicado (se enlaza en el PR), la aceptación visual del propietario, la revisión con lector de pantalla y la demostración física con dos equipos.
+DevSecOps de `239bbdb` en verde ([run 49412552252](https://github.com/magomez36/gym-cliente-servidor/actions/runs/49412552252)): PHP, PostgreSQL y login; código y secretos; paquete; y verificaciones obligatorias. La auditoría programada figura como Skipped porque solo se ejecuta por `schedule`. Este registro se añadió en un commit posterior, cuyo pipeline se consulta en el PR.
+
+Pendiente: la aceptación visual del propietario, la revisión con lector de pantalla y la demostración física con dos equipos.
 
 ## SPEC 007 · Productos y rediseño
 
