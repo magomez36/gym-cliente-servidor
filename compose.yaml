@@ -1,0 +1,35 @@
+services:
+  app:
+    build: .
+    environment:
+      DB_HOST: db
+      DB_PORT: "5432"
+      DB_NAME: ${DB_NAME:-gimnasio_db}
+      DB_USER: ${DB_USER:-gym_local}
+      DB_PASSWORD: ${DB_PASSWORD:?Define DB_PASSWORD para PostgreSQL}
+      APP_SECURE_COOKIE: ${APP_SECURE_COOKIE:-1}
+    ports:
+      - "${APP_BIND_IP:-127.0.0.1}:${APP_PORT:-8080}:8080"
+    depends_on:
+      db:
+        condition: service_healthy
+
+  db:
+    image: postgres:16-bookworm@sha256:cd0e9518bda5f2ea667ff84d22795d089720c883f288e215d97ce57437e8ef37
+    environment:
+      POSTGRES_DB: ${DB_NAME:-gimnasio_db}
+      POSTGRES_USER: ${DB_USER:-gym_local}
+      POSTGRES_PASSWORD: ${DB_PASSWORD:?Define DB_PASSWORD para PostgreSQL}
+    healthcheck:
+      test:
+        - CMD-SHELL
+        - 'PGPASSWORD="$$POSTGRES_PASSWORD" psql -h 127.0.0.1 -U "$$POSTGRES_USER" -d "$$POSTGRES_DB" -v ON_ERROR_STOP=1 -c "SELECT 1"'
+      interval: 2s
+      timeout: 5s
+      retries: 30
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+      - ./database/schema.sql:/docker-entrypoint-initdb.d/001-schema.sql:ro
+
+volumes:
+  pgdata:

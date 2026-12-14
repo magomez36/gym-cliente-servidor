@@ -1,0 +1,51 @@
+rules:
+  - id: php-dangerous-execution
+    languages: [php]
+    severity: ERROR
+    message: Evita ejecutar código PHP dinámico o comandos del sistema desde la aplicación.
+    pattern-either:
+      - pattern: eval(...)
+      - pattern: exec(...)
+      - pattern: system(...)
+      - pattern: shell_exec(...)
+      - pattern: passthru(...)
+      - pattern: popen(...)
+      - pattern: proc_open(...)
+
+  - id: php-request-in-sql
+    languages: [php]
+    severity: ERROR
+    message: Usa parámetros vinculados para los valores de la petición en SQL.
+    mode: taint
+    pattern-sources:
+      - pattern: $_GET
+      - pattern: $_POST
+      - pattern: $_REQUEST
+      - pattern: $_COOKIE
+      - pattern: filter_input(...)
+    pattern-sinks:
+      - patterns:
+          - pattern-either:
+              - pattern: $DB->query($SQL, ...)
+              - pattern: $DB->exec($SQL)
+              - pattern: $DB->prepare($SQL, ...)
+          - focus-metavariable: $SQL
+
+  - id: php-request-in-output
+    languages: [php]
+    severity: ERROR
+    message: Escapa los valores de la petición antes de enviarlos a la salida HTML.
+    mode: taint
+    pattern-sources:
+      - pattern: $_GET
+      - pattern: $_POST
+      - pattern: $_REQUEST
+      - pattern: $_COOKIE
+      - pattern: filter_input(...)
+    pattern-sanitizers:
+      - pattern: e(...)
+      - pattern: htmlspecialchars(...)
+      - pattern: htmlentities(...)
+    pattern-sinks:
+      - pattern: echo $VALUE;
+      - pattern: print $VALUE;
