@@ -17,9 +17,16 @@ jobs:
           persist-credentials: false
 
       - name: Crear paquete de aplicación
-        run: tar -czf deploy.tar.gz composer.json composer.lock bin config models controllers views public database/schema.sql
+        run: |
+          tar -czf deploy.tar.gz composer.json composer.lock bin config models controllers views public database
+          mkdir "$RUNNER_TEMP/pulso-package"
+          tar -xzf deploy.tar.gz -C "$RUNNER_TEMP/pulso-package"
+          for file in composer.json composer.lock public/index.php database/schema.sql; do
+            test -s "$RUNNER_TEMP/pulso-package/$file"
+          done
 
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        if: github.ref == 'refs/heads/main'
         with:
           name: deploy-package
           path: deploy.tar.gz

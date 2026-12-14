@@ -2,9 +2,9 @@ name: DevSecOps
 
 on:
   push:
-    branches: [main, develop]
+    branches: [main]
   pull_request:
-    branches: [main, develop]
+    branches: [main]
   merge_group:
   workflow_dispatch:
 
@@ -92,22 +92,21 @@ jobs:
   security:
     uses: ./.github/workflows/security.yml
 
+  package:
+    uses: ./.github/workflows/deploy.yml
+
   required:
     name: Verificaciones obligatorias
     runs-on: ubuntu-24.04
     timeout-minutes: 2
-    needs: [verify, security]
+    needs: [verify, security, package]
     if: ${{ always() }}
     env:
       VERIFY_RESULT: ${{ needs.verify.result }}
       SECURITY_RESULT: ${{ needs.security.result }}
+      PACKAGE_RESULT: ${{ needs.package.result }}
     steps:
       - name: Exigir que pasen todas las verificaciones
         run: |
-          printf 'PHP y arranque=%s seguridad=%s\n' "$VERIFY_RESULT" "$SECURITY_RESULT"
-          test "$VERIFY_RESULT" = success && test "$SECURITY_RESULT" = success
-
-  package:
-    if: github.ref == 'refs/heads/main' && (github.event_name == 'push' || github.event_name == 'workflow_dispatch')
-    needs: required
-    uses: ./.github/workflows/deploy.yml
+          printf 'PHP y arranque=%s seguridad=%s paquete=%s\n' "$VERIFY_RESULT" "$SECURITY_RESULT" "$PACKAGE_RESULT"
+          test "$VERIFY_RESULT" = success && test "$SECURITY_RESULT" = success && test "$PACKAGE_RESULT" = success

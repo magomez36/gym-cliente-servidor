@@ -21,11 +21,11 @@ PostgreSQL aplica `database/schema.sql` al inicializar un volumen vacío. `docke
 
 ## CI bloqueante
 
-`DevSecOps` se ejecuta en pull requests y pushes a `main` y `develop`, en la cola de merge y bajo demanda. El resultado **Verificaciones obligatorias** solo pasa cuando ambos trabajos de verificación terminan correctamente.
+`DevSecOps` se ejecuta en pull requests y pushes a `main`, en la cola de merge y bajo demanda. El resultado **Verificaciones obligatorias** exige que pasen las pruebas de aplicación, seguridad y empaquetado.
 
 - Composer valida el manifiesto y el lockfile, comprueba los requisitos de plataforma y audita dependencias. La sintaxis PHP, PSR-12 con PHPCS y PHPStan nivel 5 son obligatorios.
 - CI inicia PHP sin PostgreSQL y exige HTTP 200 del GET de login, los dos campos de credenciales y el campo CSRF. Luego inicia PostgreSQL desde el esquema, comprueba las tablas y registra una cuenta efímera por CLI. Con esa cuenta prueba login, logout, redirección anónima 303, GET de mutación 405, POST autenticado sin CSRF 403 y ruta inexistente 404. También ejecuta la suite de `phpunit.xml` contra la base.
 - Gitleaks busca secretos en el árbol de trabajo con resultados redactados. Semgrep revisa llamadas de ejecución peligrosa y el flujo de entradas HTTP hacia SQL y salidas HTML. El workflow de seguridad también ejecuta estas verificaciones y la auditoría de dependencias cada día.
-- Después de que pase **Verificaciones obligatorias** en `main`, los pushes y las ejecuciones manuales crean `deploy-package` para descarga. En el destino, instala las dependencias de ejecución con `composer install --no-dev --no-interaction` y usa `public/` como raíz web.
+- Cada ejecución crea y extrae el paquete para verificar que incluya el lockfile, el esquema y el punto de entrada. Las ejecuciones sobre `main` publican `deploy-package` para descarga. En el destino, instala las dependencias de ejecución con `composer install --no-dev --no-interaction` y usa `public/` como raíz web.
 
-Para bloquear el merge, selecciona el check **Verificaciones obligatorias** del workflow **DevSecOps** en las reglas de `main` y `develop`. [Reglas de GitHub para verificaciones obligatorias](https://docs.github.com/en/repositories/configuring-branches-and-merges-in-your-repository/managing-rulesets/available-rules-for-rulesets#require-status-checks-to-pass-before-merging)
+El check **Verificaciones obligatorias** del workflow **DevSecOps** es el control requerido para fusionar a `main`. [Reglas de GitHub para verificaciones obligatorias](https://docs.github.com/en/repositories/configuring-branches-and-merges-in-your-repository/managing-rulesets/available-rules-for-rulesets#require-status-checks-to-pass-before-merging)
