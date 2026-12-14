@@ -8,3 +8,4 @@
 - staff_users conserva el identificador del operador, el usuario único y el hash de contraseña.
 - services conserva la oferta complementaria, la categoría, precio y duración opcionales, y el estado de actividad. La unicidad del nombre se comprueba sin distinguir mayúsculas.
 - lockers guarda el código y si la unidad está en mantenimiento. locker_assignments enlaza el casillero con el miembro y conserva los momentos de asignación y devolución. Dos índices parciales garantizan una asignación abierta por casillero y por miembro. La existencia de una asignación abierta determina la ocupación.
+- exercises guarda el catálogo de ejercicios. routines contiene el nombre y las notas. routine_items vincula cada rutina con sus ejercicios por día de lunes a domingo y guarda series, repeticiones, descanso e indicaciones. routine_members vincula cada miembro y rutina mediante una clave compuesta.

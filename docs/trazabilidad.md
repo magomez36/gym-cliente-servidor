@@ -16,3 +16,7 @@
 | RF-003-03 | T003–T005 | LockerTest.php comprueba liberación, historial y rechazo de una devolución obsoleta tras reasignar. Recorrido HTTP conserva el miembro al liberar |
 | RNF-003-01 | T002–T006 | Índices parciales, bloqueos de fila, transacciones, control de sesión y CSRF |
 | RNF-001 en Casilleros | T005–T006 | Listado e historial sin desbordamiento a 375 px. Teclado, foco y tabla desplazable verificados en Chrome sobre Compose |
+| RF-004-01 | T001–T005 | RoutineTest.php comprueba el catálogo y sus cambios reflejados en la sesión. Alta de ejercicio por HTTP |
+| RF-004-02 | T001–T005 | RoutineTest.php comprueba edición semanal, descarte de día inválido y aislamiento de filas. Alta dominical por HTTP |
+| RF-004-03 | T001–T005 | RoutineTest.php comprueba asignación, duplicado y rechazo de rutina vacía. Consulta de la semana asignada por HTTP |
+| RNF-004-01 | T004–T006 | Validación de servidor y revisión de sesión, POST, CSRF y escape. PHPUnit en PostgreSQL y recorrido HTTP |

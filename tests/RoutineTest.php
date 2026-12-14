@@ -39,6 +39,10 @@ final class RoutineTest extends TestCase
             self::assertTrue($plans->update($routine, 'Fuerza actualizada ' . $tag, 'Notas editadas'));
             self::assertSame(7, $plans->items($routine)[0]['day_of_week']);
             self::assertSame(12, $plans->items($routine)[0]['reps']);
+            $empty = $plans->create('Rutina vacía ' . $tag, '');
+            self::assertFalse($plans->assign($empty, $member));
+            self::assertFalse($plans->saveItem($empty, $day['id'], $item));
+            self::assertFalse($plans->deleteItem($empty, $day['id']));
             self::assertTrue($plans->assign($routine, $member));
             self::assertFalse($plans->assign($routine, $member));
             self::assertSame($routine, $plans->assigned($member)[0]['id']);

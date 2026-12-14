@@ -2,7 +2,7 @@
 
 ## SPEC 004 · Rutinas
 
-Rama activa `feature/spec-004-rutinas`, creada desde `main` en `086f945765abc710d2dabd773927a314c9e96538`. Se definieron las historias, tareas, rutas y casos de prueba. Próximo paso: completar persistencia, edición semanal y asignación, luego ejecutar las pruebas y la revisión independiente.
+Rama activa `feature/spec-004-rutinas`, creada desde `main` en `086f945765abc710d2dabd773927a314c9e96538`. El avance recuperado de modelos, esquema, rutas, controlador y pruebas quedó respaldado en origin en `dd87635`. La primera ejecución de Compose pasó migración, PHPCS, PHPStan y PHPUnit (11 pruebas, 61 aserciones). Siguiente verificación: integrar las vistas Pulso, recorrer la asignación por HTTP y desde un navegador a 375 px y cerrar los hallazgos de revisión.
 
 ## SPEC 003 · Casilleros integrada
 

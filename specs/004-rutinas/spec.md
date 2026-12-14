@@ -16,6 +16,10 @@
 
 Día inválido, cero series o repeticiones, descanso negativo, identificador inexistente y asignación repetida. Una rutina sin ejercicios se muestra como vacía y puede completarse antes de asignar.
 
+## Aclaraciones
+
+Las asignaciones consultan la rutina vigente y reflejan sus ediciones. Los nombres son únicos en cada catálogo sin distinguir mayúsculas. Cada ejercicio de una sesión admite de 1 a 100 series, de 1 a 1000 repeticiones y de 0 a 3600 segundos de descanso. Se ordena por día y por alta dentro del día.
+
 ## Éxito y terminado
 
 Los cambios semanales y asignaciones permanecen al recargar. Aplica la definición de terminado de CONTRIBUTING.md.
