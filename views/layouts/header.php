@@ -13,7 +13,7 @@
             <a class="logo" href="/">Pulso</a>
             <?php if (!empty($_SESSION['staff'])): ?>
                 <nav class="nav" aria-label="Operación">
-                    <?php foreach (['member' => 'Miembros', 'class' => 'Clases', 'instructor' => 'Instructores', 'payment' => 'Pagos'] as $key => $label): ?>
+                    <?php foreach (['member' => 'Miembros', 'class' => 'Clases', 'instructor' => 'Instructores', 'payment' => 'Pagos', 'service' => 'Servicios'] as $key => $label): ?>
                         <a href="/index.php?controller=<?= e($key) ?>" class="nav-link"
                             <?= ($_GET['controller'] ?? 'member') === $key ? 'aria-current="page"' : '' ?>><?= e($label) ?></a>
                     <?php endforeach; ?>
@@ -27,7 +27,13 @@
     </header>
     <main class="main container" id="contenido" tabindex="-1">
         <?php
-        $success = ['created' => 'Registro creado.', 'updated' => 'Registro actualizado.', 'deleted' => 'Registro eliminado.'];
+        $success = [
+            'created' => 'Registro creado.',
+            'updated' => 'Registro actualizado.',
+            'deleted' => 'Registro eliminado.',
+            'activated' => 'Servicio activado.',
+            'deactivated' => 'Servicio desactivado.',
+        ];
         $errorsByCode = ['not_found' => 'Registro no encontrado.', 'delete_failed' => 'No se pudo eliminar el registro.'];
         $feedback = $_GET['success'] ?? '';
         $failure = $_GET['error'] ?? '';

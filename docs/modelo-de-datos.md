@@ -6,3 +6,4 @@
 - membership_types ofrece duración y precio. payments enlaza tipo y miembro mediante claves foráneas y registra fecha, método e importe.
 - El historial de pagos impide eliminar el miembro relacionado.
 - staff_users conserva el identificador del operador, el usuario único y el hash de contraseña.
+- services conserva la oferta complementaria, la categoría, precio y duración opcionales, y el estado de actividad. La unicidad del nombre se comprueba sin distinguir mayúsculas.
