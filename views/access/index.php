@@ -15,19 +15,12 @@ $accessUrl = static fn (array $parameters = []): string =>
     '/index.php?' . http_build_query(['controller' => 'access'] + $parameters, '', '&', PHP_QUERY_RFC3986);
 $checkInUrl = $accessUrl(['action' => 'checkIn'] + $searchFilter + $historyFilters);
 $checkOutUrl = $accessUrl(['action' => 'checkOut'] + $searchFilter + $historyFilters);
-$feedbackText = match ($_GET['success'] ?? '') {
-    'checkin' => 'Entrada registrada.',
-    'checkout' => 'Salida registrada.',
-    default => '',
-};
 require __DIR__ . '/../layouts/header.php';
 ?>
 
 <h2>Accesos</h2>
 <?php if ($error !== '') : ?>
     <p class="alert alert-error" role="alert" tabindex="-1" autofocus><?= e($error) ?></p>
-<?php elseif ($feedbackText !== '') : ?>
-    <p class="alert alert-success" role="status"><?= e($feedbackText) ?></p>
 <?php endif; ?>
 
 <h3 id="access-search-heading">Buscar miembros</h3>

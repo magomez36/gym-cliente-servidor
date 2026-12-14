@@ -61,6 +61,8 @@ final class AccessTest extends TestCase
             self::assertNull($history[0]['exited_at']);
             self::assertSame([], $visits->history($member, '2000-01-01', '2000-01-01'));
             self::assertSame($member, $visits->searchMembers('asistencia')[0]['id']);
+            self::assertTrue($visits->close($second, $operator));
+            $this->checkCompetingEntries($db, $schema, $member, $operator);
         } finally {
             if ($db->inTransaction()) {
                 $db->rollBack();
@@ -77,6 +79,35 @@ final class AccessTest extends TestCase
             self::fail('La entrada debía rechazarse.');
         } catch (DomainException $error) {
             self::assertNotSame('', $error->getMessage());
+        }
+    }
+
+    private function checkCompetingEntries(PDO $first, string $schema, int $member, int $staff): void
+    {
+        $host = getenv('DB_HOST') ?: '127.0.0.1';
+        $port = getenv('DB_PORT') ?: '5432';
+        $name = getenv('DB_NAME') ?: 'gimnasio_db';
+        $second = new PDO("pgsql:host=$host;port=$port;dbname=$name", getenv('DB_USER'), getenv('DB_PASSWORD'), [
+            PDO::ATTR_ERRMODE => PDO::ERRMODE_EXCEPTION,
+        ]);
+        $second->exec('SET search_path TO ' . $schema);
+        $second->exec("SET lock_timeout TO '250ms'");
+        $sql = 'INSERT INTO access_visits (member_id, entered_by) VALUES (:member, :staff)';
+        $data = ['member' => $member, 'staff' => $staff];
+        $first->beginTransaction();
+        $first->prepare($sql)->execute($data);
+        try {
+            $second->prepare($sql)->execute($data);
+            self::fail('La segunda entrada debía esperar a la primera transacción.');
+        } catch (PDOException $error) {
+            self::assertSame('55P03', $error->getCode());
+        }
+        $first->commit();
+        try {
+            $second->prepare($sql)->execute($data);
+            self::fail('No se puede guardar una segunda visita abierta.');
+        } catch (PDOException $error) {
+            self::assertSame('23505', $error->getCode());
         }
     }
 }

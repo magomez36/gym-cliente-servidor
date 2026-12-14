@@ -2,7 +2,7 @@
 
 ## SPEC 006 · Accesos
 
-Rama activa `feature/spec-006-accesos` desde `95256409d6481c3ac0898aa121678c3693a1da4d`. Migración, PHPCS, PHPStan y PHPUnit pasaron con PostgreSQL 16 (21 pruebas, 114 aserciones). El recorrido HTTP verificó pago vigente, búsqueda, entrada, salida y filtro de historial con usuario registrado. Siguiente paso: cerrar revisión independiente y navegador, publicar el PR y comprobar DevSecOps.
+Rama activa `feature/spec-006-accesos` desde `95256409d6481c3ac0898aa121678c3693a1da4d`. Checkpoint en `5ef0d0a`. La revisión cerró los hallazgos de filtros, aviso duplicado y competencia de entradas. Migración, PHPCS, PHPStan y PHPUnit pasaron con PostgreSQL 16 (21 pruebas, 117 aserciones). HTTP verificó búsqueda, entrada, salida, filtros conservados y confirmación única. Chrome comprobó búsqueda, filtros y navegación a 375 px. Siguiente paso: comprobar DevSecOps y fusionar antes de SPEC 007.
 
 ## SPEC 005 · Alimentación integrada
 

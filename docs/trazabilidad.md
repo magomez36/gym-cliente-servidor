@@ -27,4 +27,4 @@
 | RF-006-01 | T001–T005 | AccessTest.php comprueba búsqueda, miembro inactivo y vigencia con fecha futura, vigente y caducada |
 | RF-006-02 | T001–T005 | AccessTest.php cubre entrada duplicada, salida, reingreso y rechazo del cierre obsoleto |
 | RF-006-03 | T001–T005 | AccessTest.php comprueba filtros UTC, consulta de tiempos y usuario de entrada y salida |
-| RNF-006-01 | T002–T006 | Integridad de referencias, sesión, POST, CSRF, índices parciales y actualización atómica |
+| RNF-006-01 | T002–T006 | Dos conexiones verifican contención y unicidad. Sesión, POST y CSRF. HTTP comprueba filtros conservados y Chrome los recorre por teclado a 375 px |
