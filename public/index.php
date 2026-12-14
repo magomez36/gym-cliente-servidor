@@ -6,6 +6,7 @@ use App\InstructorController;
 use App\LockerController;
 use App\MemberController;
 use App\PaymentController;
+use App\RoutineController;
 use App\ServiceController;
 
 require dirname(__DIR__) . '/vendor/autoload.php';
@@ -30,6 +31,9 @@ $controllers = [
     'payment' => [PaymentController::class, ['index', 'create', 'store']],
     'service' => [ServiceController::class, ['index', 'show', 'create', 'store', 'edit', 'update', 'toggle']],
     'locker' => [LockerController::class, ['index', 'show', 'store', 'assign', 'release', 'maintenance']],
+    'routine' => [RoutineController::class, [
+        'index', 'show', 'assigned', 'store', 'update', 'saveExercise', 'saveItem', 'deleteItem', 'assignRoutine',
+    ]],
     'auth' => [AuthController::class, ['login', 'authenticate', 'logout']],
 ];
 $module = $_GET['controller'] ?? 'member';
@@ -37,7 +41,10 @@ $action = $_GET['action'] ?? 'index';
 if (!is_string($module) || !isset($controllers[$module]) || !in_array($action, $controllers[$module][1], true)) {
     abortRequest(404, 'Página no encontrada.');
 }
-$writes = ['store', 'update', 'delete', 'toggle', 'assign', 'release', 'maintenance', 'authenticate', 'logout'];
+$writes = [
+    'store', 'update', 'delete', 'toggle', 'assign', 'release', 'maintenance', 'authenticate', 'logout',
+    'saveExercise', 'saveItem', 'deleteItem', 'assignRoutine',
+];
 $method = in_array($action, $writes, true) ? 'POST' : 'GET';
 if ($_SERVER['REQUEST_METHOD'] !== $method) {
     header('Allow: ' . $method);
@@ -64,7 +71,11 @@ if ($method === 'POST') {
         }
     }
 }
-if (in_array($action, ['show', 'edit', 'update', 'delete', 'toggle', 'assign', 'release', 'maintenance'], true)) {
+$requiresId = [
+    'show', 'edit', 'update', 'delete', 'toggle', 'assign', 'release', 'maintenance',
+    'saveItem', 'deleteItem', 'assignRoutine',
+];
+if (in_array($action, $requiresId, true)) {
     $id = $method === 'GET' ? ($_GET['id'] ?? null) : ($_POST['id'] ?? null);
     if (!validId($id)) {
         abortRequest(404, 'Registro no encontrado.');

@@ -1,8 +1,12 @@
 # Estado de ejecución
 
-## SPEC 003 · Casilleros
+## SPEC 004 · Rutinas
 
-Rama activa `feature/spec-003-casilleros`, creada desde `main` en `5ba84b3cdb74d45acfeeed08000a16fed8d3973f`. La revisión independiente cerró el riesgo de devolución obsoleta en `c4ee452` con un ID de asignación y una lectura coherente. La migración, PHPCS, PHPStan y PHPUnit pasaron en Compose con PostgreSQL 16 (9 pruebas, 48 aserciones). El recorrido HTTP comprobó alta, consulta, asignación, liberación e historial. Chrome verificó navegación por teclado, foco y fechas legibles a 375 px sobre el entorno real de prueba. Próximo paso: comprobar DevSecOps en el [PR 3](https://github.com/magomez36/gym-cliente-servidor/pull/3), fusionar con squash y comenzar la SPEC 004 desde main actualizada. Se conserva la rama 003.
+Rama activa `feature/spec-004-rutinas`, creada desde `main` en `086f945765abc710d2dabd773927a314c9e96538`. Se definieron las historias, tareas, rutas y casos de prueba. Próximo paso: completar persistencia, edición semanal y asignación, luego ejecutar las pruebas y la revisión independiente.
+
+## SPEC 003 · Casilleros integrada
+
+[PR 3](https://github.com/magomez36/gym-cliente-servidor/pull/3) fusionado en `086f945`. Se conserva `feature/spec-003-casilleros`. La revisión independiente cerró el riesgo de devolución obsoleta con un ID de asignación y una lectura coherente. La migración, PHPCS, PHPStan y PHPUnit pasaron en Compose con PostgreSQL 16 (9 pruebas, 48 aserciones). HTTP comprobó alta, consulta, asignación, liberación e historial. Chrome verificó teclado, foco y fechas a 375 px sobre el entorno real de prueba. [DevSecOps del PR 3](https://github.com/magomez36/gym-cliente-servidor/actions/runs/49226938946)
 
 ## SPEC 002 · Servicios integrada
 
