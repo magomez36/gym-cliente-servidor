@@ -15,7 +15,12 @@ class MemberController
 
     public function index(): void
     {
-        $members = $this->model->getAll();
+        $q = $_GET['q'] ?? '';
+        $status = $_GET['status'] ?? '';
+        $q = is_string($q) ? mb_substr(trim($q), 0, 100) : '';
+        $status = is_string($status) && in_array($status, ['active', 'inactive', 'suspended'], true) ? $status : '';
+        $members = $this->model->search($q, $status);
+        $counts = $this->model->statusCounts();
         require __DIR__ . '/../views/members/index.php';
     }
 

@@ -3,7 +3,14 @@ require __DIR__ . '/../layouts/header.php';
 $statusLabels = ['active' => 'Activo', 'inactive' => 'Inactivo', 'suspended' => 'Suspendido'];
 ?>
 
-<h2 id="instructors-heading">Instructores</h2>
+<?php
+$bannerTitle = 'Instructores';
+$bannerText = 'Equipo de entrenamiento, especialidades y estado.';
+$bannerImage = ['entrenador-sesion-personal-1200.webp', 1200, 675];
+$bannerFocus = '70% 45%';
+$bannerId = 'instructors-heading';
+require __DIR__ . '/../partials/page-banner.php';
+?>
 
 <div class="actions">
     <a href="/index.php?controller=instructor&amp;action=create" class="btn btn-primary">Nuevo instructor</a>
@@ -12,9 +19,7 @@ $statusLabels = ['active' => 'Activo', 'inactive' => 'Inactivo', 'suspended' => 
 <table class="table" tabindex="0" aria-labelledby="instructors-heading">
     <thead>
         <tr>
-            <th scope="col">ID</th>
-            <th scope="col">Nombre</th>
-            <th scope="col">Correo electrónico</th>
+            <th scope="col">Instructor</th>
             <th scope="col">Teléfono</th>
             <th scope="col">Especialidad</th>
             <th scope="col">Fecha de contratación</th>
@@ -25,25 +30,39 @@ $statusLabels = ['active' => 'Activo', 'inactive' => 'Inactivo', 'suspended' => 
     <tbody>
         <?php if ($instructors === []) : ?>
             <tr>
-                <td colspan="8" class="text-center">No hay instructores registrados.</td>
+                <td colspan="6" class="text-center">No hay instructores registrados.</td>
             </tr>
         <?php endif; ?>
         <?php foreach ($instructors as $instructor) : ?>
             <tr>
-                <td><?= e($instructor['id']) ?></td>
-                <td><?= e($instructor['name']) ?></td>
-                <td><?= e($instructor['email']) ?></td>
-                <td><?= e($instructor['phone'] ?: '—') ?></td>
-                <td><?= e($instructor['specialization'] ?: '—') ?></td>
-                <td><?= e($instructor['hire_date']) ?></td>
                 <td>
-                    <span class="badge badge-<?= $instructor['status'] === 'active' ? 'success' : 'warning' ?>">
+                    <span class="identity">
+                        <span class="avatar" aria-hidden="true">
+                            <?= e(mb_strtoupper(mb_substr($instructor['name'], 0, 1))) ?>
+                        </span>
+                        <span>
+                            <span class="cell-main"><?= e($instructor['name']) ?></span>
+                            <span class="cell-sub"><?= e($instructor['email']) ?></span>
+                        </span>
+                    </span>
+                </td>
+                <td><?= e($instructor['phone'] ?: '—') ?></td>
+                <td>
+                    <?php if ($instructor['specialization']) : ?>
+                        <span class="badge badge-info"><?= e($instructor['specialization']) ?></span>
+                    <?php else : ?>
+                        —
+                    <?php endif; ?>
+                </td>
+                <td><?= e(date('d/m/Y', strtotime($instructor['hire_date']))) ?></td>
+                <td>
+                    <span class="badge badge-<?= $instructor['status'] === 'active' ? 'success' : 'neutral' ?>">
                         <?= e($statusLabels[$instructor['status'] ?? ''] ?? 'Sin especificar') ?>
                     </span>
                 </td>
                 <td class="actions-cell">
                     <form method="post" action="/index.php?controller=instructor&amp;action=delete"
-                          onsubmit="return confirm('¿Eliminar este instructor?')">
+                          data-confirm="¿Eliminar este instructor?">
                         <?= csrfField() ?>
                         <input type="hidden" name="id" value="<?= e($instructor['id']) ?>">
                         <a href="/index.php?controller=instructor&amp;action=edit&amp;id=<?= e($instructor['id']) ?>"

@@ -3,11 +3,14 @@
 use App\AccessController;
 use App\AuthController;
 use App\ClassController;
+use App\DashboardController;
 use App\DietController;
+use App\HomeController;
 use App\InstructorController;
 use App\LockerController;
 use App\MemberController;
 use App\PaymentController;
+use App\ProductController;
 use App\RoutineController;
 use App\ServiceController;
 
@@ -26,7 +29,14 @@ session_start([
     'cookie_samesite' => 'Lax',
 ]);
 
+if (!empty($_SESSION['staff']) && time() - (int) ($_SESSION['last_seen'] ?? 0) > 1800) {
+    $_SESSION = [];
+    session_regenerate_id(true);
+}
+
 $controllers = [
+    'home' => [HomeController::class, ['index']],
+    'dashboard' => [DashboardController::class, ['index']],
     'member' => [MemberController::class, ['index', 'create', 'store', 'edit', 'update', 'delete']],
     'class' => [ClassController::class, ['index', 'create', 'store', 'edit', 'update', 'delete']],
     'instructor' => [InstructorController::class, ['index', 'create', 'store', 'edit', 'update', 'delete']],
@@ -40,9 +50,13 @@ $controllers = [
         'index', 'show', 'assigned', 'store', 'update', 'saveDietItem', 'deleteDietItem', 'assignDiet',
     ]],
     'access' => [AccessController::class, ['index', 'checkIn', 'checkOut']],
+    'product' => [ProductController::class, ['index', 'show', 'store', 'update', 'moveStock']],
     'auth' => [AuthController::class, ['login', 'authenticate', 'logout']],
 ];
-$module = $_GET['controller'] ?? 'member';
+// Rutas accesibles sin sesión: la presentación pública y el formulario de acceso.
+$publicRoutes = ['home' => ['index'], 'auth' => ['login', 'authenticate']];
+// La raíz muestra la presentación a visitantes y el tablero al personal autenticado.
+$module = $_GET['controller'] ?? (empty($_SESSION['staff']) ? 'home' : 'dashboard');
 $action = $_GET['action'] ?? 'index';
 if (!is_string($module) || !isset($controllers[$module]) || !in_array($action, $controllers[$module][1], true)) {
     abortRequest(404, 'Página no encontrada.');
@@ -52,6 +66,7 @@ $writes = [
     'saveExercise', 'saveItem', 'deleteItem', 'assignRoutine',
     'saveDietItem', 'deleteDietItem', 'assignDiet',
     'checkIn', 'checkOut',
+    'moveStock',
 ];
 $method = in_array($action, $writes, true) ? 'POST' : 'GET';
 if ($_SERVER['REQUEST_METHOD'] !== $method) {
@@ -59,11 +74,7 @@ if ($_SERVER['REQUEST_METHOD'] !== $method) {
     abortRequest(405, 'Método no permitido.');
 }
 
-if (!empty($_SESSION['staff']) && time() - (int) ($_SESSION['last_seen'] ?? 0) > 1800) {
-    $_SESSION = [];
-    session_regenerate_id(true);
-}
-if (empty($_SESSION['staff']) && ($module !== 'auth' || $action === 'logout')) {
+if (empty($_SESSION['staff']) && !in_array($action, $publicRoutes[$module] ?? [], true)) {
     redirectTo('controller=auth&action=login');
 }
 if (!empty($_SESSION['staff'])) {
@@ -83,6 +94,7 @@ $requiresId = [
     'show', 'edit', 'update', 'delete', 'toggle', 'assign', 'release', 'maintenance',
     'saveItem', 'deleteItem', 'assignRoutine',
     'saveDietItem', 'deleteDietItem', 'assignDiet',
+    'moveStock',
 ];
 if (in_array($action, $requiresId, true)) {
     $id = $method === 'GET' ? ($_GET['id'] ?? null) : ($_POST['id'] ?? null);

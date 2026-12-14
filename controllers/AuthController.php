@@ -6,6 +6,9 @@ final class AuthController
 {
     public function login(): void
     {
+        if (!empty($_SESSION['staff'])) {
+            redirectTo('controller=dashboard');
+        }
         $error = '';
         require __DIR__ . '/../views/auth/login.php';
     }
@@ -19,8 +22,8 @@ final class AuthController
             : null;
         if ($id !== null) {
             session_regenerate_id(true);
-            $_SESSION = ['staff' => $id, 'last_seen' => time()];
-            redirectTo('controller=member');
+            $_SESSION = ['staff' => $id, 'staff_username' => $username, 'last_seen' => time()];
+            redirectTo('controller=dashboard');
         }
 
         http_response_code(401);

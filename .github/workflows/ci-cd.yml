@@ -81,6 +81,9 @@ jobs:
       - name: Ejecutar PHPUnit contra PostgreSQL
         run: docker compose exec -T app composer test
 
+      - name: Verificar persistencia y fallback de temas
+        run: node --test tests/theme.test.cjs
+
       - name: Mostrar logs si falla la validación
         if: failure()
         run: docker compose logs --no-color

@@ -1,4 +1,6 @@
+<div class="week-grid">
 <?php foreach ($days as $dayNumber => $dayName) : ?>
+    <section class="week-day <?= ($week[$dayNumber] ?? []) === [] ? 'is-empty' : '' ?>">
     <h4><?= e($dayName) ?></h4>
     <?php
     $itemsByMeal = [];
@@ -18,7 +20,7 @@
             <?php foreach ($itemsByMeal[$mealCode] as $dietItem) : ?>
                 <li>
                     <strong><?= e($dietItem['food']) ?></strong>
-                    <p><?= e($dietItem['quantity']) ?> <?= e($dietItem['unit']) ?></p>
+                    <p class="metric-chips"><span><?= e($dietItem['quantity']) ?> <?= e($dietItem['unit']) ?></span></p>
                     <?php if ($dietItem['notes'] !== '') : ?>
                         <p><?= nl2br(e($dietItem['notes'])) ?></p>
                     <?php endif; ?>
@@ -36,7 +38,7 @@
                             </summary>
                             <?php require __DIR__ . '/_item-form.php'; ?>
                             <form method="post" action="/index.php?controller=diet&amp;action=deleteDietItem"
-                                  class="actions">
+                                  class="actions" data-confirm="¿Retirar este alimento del plan?">
                                 <?= csrfField() ?>
                                 <input type="hidden" name="id" value="<?= e($planId) ?>">
                                 <input type="hidden" name="item_id" value="<?= e($itemId) ?>">
@@ -51,4 +53,6 @@
             <?php endforeach; ?>
         </ul>
     <?php endforeach; ?>
+    </section>
 <?php endforeach; ?>
+</div>

@@ -9,6 +9,14 @@
 - Conserva permanentemente cada rama de especificación, local y remota, con sus commits y PR. Mantén desactivado el borrado automático después de fusionar.
 - El integrador reserva rutas por agente, controla archivos compartidos y opera Git. Cada módulo posee su controlador, modelo, vistas, migración y pruebas. Router, configuración, diseño, esquemas compartidos y CI pertenecen al integrador. Las revisiones son de solo lectura.
 
+## Diseño e interfaz
+
+- Aplica la paleta, la tipografía Inter local, la marca y los componentes de [docs/sistema-de-diseno.md](docs/sistema-de-diseno.md). No añadas colores fuera de los tokens ni otra familia tipográfica. El acento azul mineral se reserva para foco, enlaces, estado activo y gráficos.
+- Mantén el selector sol, luna y sistema (`views/partials/theme-switch.php` y `theme.js`, clave `pulso-theme`) en cada layout nuevo.
+- Todo recurso (fuente, icono o imagen) se sirve desde `public/assets/` y se registra con su autor y licencia en [docs/recursos-visuales.md](docs/recursos-visuales.md) y `public/assets/CREDITOS.txt`. Nunca uses fotos de stock como retratos de miembros, instructores o personal, ni enlaces remotos.
+- Las rutas públicas se limitan a `$publicRoutes` ([ADR 0003](docs/adr/0003-presentacion-publica.md)). La presentación no consulta datos internos.
+- Ningún indicador, gráfico o resumen se inventa: se calcula a partir de PostgreSQL o de los datos de la vista.
+
 ## Autonomía operativa
 
 - Resuelve dentro del alcance las decisiones de arquitectura, implementación, diseño, pruebas, documentación, Git y GitHub. Consulta este archivo, la constitución, el roadmap, el sistema de diseño, la arquitectura, la spec activa y el código.

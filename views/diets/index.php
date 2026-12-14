@@ -1,6 +1,12 @@
 <?php require __DIR__ . '/../layouts/header.php'; ?>
 
-<h2>Dietas semanales</h2>
+<?php
+$bannerTitle = 'Alimentación semanal';
+$bannerText = 'Planes por día y tipo de comida con cantidades y unidades.';
+$bannerImage = ['comidas-preparadas-semana.webp', 800, 800];
+$bannerFocus = '50% 45%';
+require __DIR__ . '/../partials/page-banner.php';
+?>
 <div class="actions">
     <a href="#nuevo-plan" class="btn btn-primary">Nuevo plan</a>
     <a href="/index.php?controller=diet&amp;action=assigned" class="btn btn-secondary">Consultar asignaciones</a>

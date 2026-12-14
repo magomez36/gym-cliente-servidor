@@ -1,0 +1,16 @@
+Pulso · Créditos de recursos incluidos en el paquete
+
+Fotografías (public/assets/images): Pexels License, https://www.pexels.com/license/
+  gimnasio-sala-principal            Max Vakhtbovych   https://www.pexels.com/photo/7031706/
+  entrenadora-cuerdas-de-batalla     Julia Larson      https://www.pexels.com/photo/6455771/
+  entrenador-sesion-personal         Vitaly Gariev     https://www.pexels.com/photo/39219677/
+  clase-grupal-yoga                  Vitaly Gariev     https://www.pexels.com/photo/39190415/
+  mancuernas-en-rack                 Ivan S            https://www.pexels.com/photo/4164763/
+  comidas-preparadas-semana          Justin Doherty    https://www.pexels.com/photo/4929677/
+  vestuario-casilleros               Ivan S            https://www.pexels.com/photo/4162587/
+  kettlebells-entrenamiento-funcional cottonbro studio https://www.pexels.com/photo/7671465/
+  botella-y-mancuerna                Arun kachhwaha    https://www.pexels.com/photo/29495729/
+
+Tipografía (public/assets/fonts): Inter 4.1, SIL Open Font License 1.1 (Inter-LICENSE.txt).
+Iconos: trazos de estilo Lucide (ISC). Marca Pulso: diseño original del proyecto.
+Registro completo: docs/recursos-visuales.md

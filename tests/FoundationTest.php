@@ -88,8 +88,12 @@ final class FoundationTest extends TestCase
                 'payment_date' => '2026-01-16',
             ]);
             self::assertSame($payment, $payments->getByMemberId($member)[0]['id']);
-            $this->expectExceptionCode('23503');
-            $members->delete($member);
+            try {
+                $members->delete($member);
+                self::fail('El historial de pagos debe impedir la eliminación del miembro.');
+            } catch (PDOException $error) {
+                self::assertContains($error->getCode(), ['23503', '23001']);
+            }
         } finally {
             $db->rollBack();
         }
