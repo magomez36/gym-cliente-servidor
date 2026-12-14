@@ -19,7 +19,7 @@ final class AuthController
             : null;
         if ($id !== null) {
             session_regenerate_id(true);
-            $_SESSION = ['staff' => $id, 'last_seen' => time()];
+            $_SESSION = ['staff' => $id, 'staff_username' => $username, 'last_seen' => time()];
             redirectTo('controller=dashboard');
         }
 

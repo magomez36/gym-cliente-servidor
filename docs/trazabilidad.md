@@ -28,3 +28,7 @@
 | RF-006-02 | T001–T005 | AccessTest.php cubre entrada duplicada, salida, reingreso y rechazo del cierre obsoleto |
 | RF-006-03 | T001–T005 | AccessTest.php comprueba filtros UTC, consulta de tiempos y usuario de entrada y salida |
 | RNF-006-01 | T002–T006 | Dos conexiones verifican contención y unicidad. Sesión, POST y CSRF. HTTP comprueba filtros conservados y Chrome los recorre por teclado a 375 px |
+| RF-007-01 a RF-007-03 | T001 | Esquema y ProductTest.php para catálogo, transacciones y stock. Verificación pendiente |
+| RF-007-04 | T003 | Tablero y consultas PostgreSQL. Verificación pendiente |
+| RNF-007-02 | T002, T004, T006 | Temas persistentes y revisión de vistas a 375 y 1440 px. Verificación pendiente |
+| RF-007-05 | T005–T006 | Seeder aislado e idempotencia. Verificación pendiente |

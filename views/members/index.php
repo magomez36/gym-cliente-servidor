@@ -41,7 +41,7 @@ $statusLabels = ['active' => 'Activo', 'inactive' => 'Inactivo', 'suspended' => 
                 </td>
                 <td class="actions-cell">
                     <form method="post" action="/index.php?controller=member&amp;action=delete"
-                          onsubmit="return confirm('¿Eliminar este miembro?')">
+                          data-confirm="¿Eliminar este miembro?">
                         <?= csrfField() ?>
                         <input type="hidden" name="id" value="<?= e($member['id']) ?>">
                         <a href="/index.php?controller=member&amp;action=edit&amp;id=<?= e($member['id']) ?>"

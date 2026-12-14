@@ -1,40 +1,99 @@
+<?php
+$hasStaffSession = !empty($_SESSION['staff']);
+$currentModule = $_GET['controller'] ?? 'dashboard';
+$navigation = [
+    'Operación' => [
+        'dashboard' => 'Inicio',
+        'member' => 'Miembros',
+        'access' => 'Accesos',
+        'locker' => 'Casilleros',
+    ],
+    'Entrenamiento' => [
+        'class' => 'Clases',
+        'instructor' => 'Instructores',
+        'routine' => 'Rutinas',
+        'diet' => 'Alimentación',
+    ],
+    'Administración' => [
+        'payment' => 'Pagos',
+        'service' => 'Servicios',
+        'product' => 'Productos',
+    ],
+];
+?>
 <!DOCTYPE html>
 <html lang="es">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Pulso · Gestión de gimnasio</title>
+    <script src="/assets/js/theme.js"></script>
     <link rel="stylesheet" href="/assets/css/style.css">
 </head>
-<body>
+<body class="<?= $hasStaffSession ? 'app-shell' : 'guest-shell' ?>">
     <a class="skip-link" href="#contenido">Saltar al contenido</a>
-    <header class="header">
-        <div class="container">
+    <header class="header <?= $hasStaffSession ? 'sidebar' : 'guest-header' ?>">
+        <div class="shell-heading">
             <a class="logo" href="/">Pulso</a>
-            <?php if (!empty($_SESSION['staff'])): ?>
-                <nav class="nav" aria-label="Operación">
-                    <?php
-                    $menu = [
-                        'member' => 'Miembros',
-                        'class' => 'Clases',
-                        'instructor' => 'Instructores',
-                        'payment' => 'Pagos',
-                        'service' => 'Servicios',
-                        'locker' => 'Casilleros',
-                        'routine' => 'Rutinas',
-                        'diet' => 'Alimentación',
-                        'access' => 'Accesos',
-                    ];
-                    foreach ($menu as $key => $label):
-                    ?>
-                        <a href="/index.php?controller=<?= e($key) ?>" class="nav-link"
-                            <?= ($_GET['controller'] ?? 'member') === $key ? 'aria-current="page"' : '' ?>><?= e($label) ?></a>
+            <?php if ($hasStaffSession) : ?>
+                <button class="btn btn-secondary menu-toggle" type="button" aria-controls="sidebar-panel"
+                    aria-expanded="true" hidden>
+                    <svg class="icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+                        <path d="M4 6h16M4 12h16M4 18h16"/>
+                    </svg>
+                    Menú
+                </button>
+            <?php endif; ?>
+        </div>
+        <div class="shell-controls" id="sidebar-panel">
+            <?php if ($hasStaffSession) : ?>
+                <nav class="nav" aria-label="Navegación principal">
+                    <?php foreach ($navigation as $group => $links) : ?>
+                        <div class="nav-group">
+                            <p class="nav-label"><?= e($group) ?></p>
+                            <ul class="nav-list" aria-label="<?= e($group) ?>">
+                                <?php foreach ($links as $key => $label) : ?>
+                                    <li>
+                                        <a href="/index.php?controller=<?= e($key) ?>" class="nav-link"
+                                            <?= $currentModule === $key ? 'aria-current="page"' : '' ?>>
+                                            <?= e($label) ?>
+                                        </a>
+                                    </li>
+                                <?php endforeach; ?>
+                            </ul>
+                        </div>
                     <?php endforeach; ?>
                 </nav>
-                <form method="post" action="/index.php?controller=auth&amp;action=logout">
-                    <?= csrfField() ?>
-                    <button class="btn btn-secondary">Cerrar sesión</button>
-                </form>
+            <?php endif; ?>
+            <div class="theme-control form-group" hidden>
+                <label for="pulso-theme">Tema</label>
+                <select id="pulso-theme">
+                    <option value="system">Sistema</option>
+                    <option value="light">Claro</option>
+                    <option value="dark">Oscuro</option>
+                </select>
+            </div>
+            <?php if ($hasStaffSession) : ?>
+                <div class="account">
+                    <p class="account-name">
+                        <svg class="icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+                            <circle cx="12" cy="12" r="10"/>
+                            <circle cx="12" cy="10" r="3"/>
+                            <path d="M18 18.7a6 6 0 0 0-12 0"/>
+                        </svg>
+                        <span><?= e($_SESSION['staff_username'] ?? 'Personal') ?></span>
+                    </p>
+                    <form class="logout-form" method="post" action="/index.php?controller=auth&amp;action=logout">
+                        <?= csrfField() ?>
+                        <button class="btn btn-secondary" type="submit">
+                            <svg class="icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+                                <path d="M16 17l5-5-5-5M21 12H9"/>
+                                <path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/>
+                            </svg>
+                            Cerrar sesión
+                        </button>
+                    </form>
+                </div>
             <?php endif; ?>
         </div>
     </header>
@@ -48,14 +107,18 @@
             'deactivated' => 'Servicio desactivado.',
             'checkin' => 'Entrada registrada.',
             'checkout' => 'Salida registrada.',
+            'stock' => 'Movimiento registrado.',
         ];
-        $errorsByCode = ['not_found' => 'Registro no encontrado.', 'delete_failed' => 'No se pudo eliminar el registro.'];
+        $errorsByCode = [
+            'not_found' => 'Registro no encontrado.',
+            'delete_failed' => 'No se pudo eliminar el registro.',
+        ];
         $feedback = $_GET['success'] ?? '';
         $failure = $_GET['error'] ?? '';
         ?>
-        <?php if (is_string($feedback) && isset($success[$feedback])): ?>
+        <?php if (is_string($feedback) && isset($success[$feedback])) : ?>
             <p class="alert alert-success" role="status"><?= e($success[$feedback]) ?></p>
         <?php endif; ?>
-        <?php if (is_string($failure) && isset($errorsByCode[$failure])): ?>
+        <?php if (is_string($failure) && isset($errorsByCode[$failure])) : ?>
             <p class="alert alert-error" role="alert"><?= e($errorsByCode[$failure]) ?></p>
         <?php endif; ?>

@@ -36,7 +36,7 @@
                             </summary>
                             <?php require __DIR__ . '/_item-form.php'; ?>
                             <form method="post" action="/index.php?controller=diet&amp;action=deleteDietItem"
-                                  class="actions">
+                                  class="actions" data-confirm="¿Retirar este alimento del plan?">
                                 <?= csrfField() ?>
                                 <input type="hidden" name="id" value="<?= e($planId) ?>">
                                 <input type="hidden" name="item_id" value="<?= e($itemId) ?>">

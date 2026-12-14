@@ -49,9 +49,43 @@ final class ProductTest extends TestCase
             self::assertSame(2, $history[0]['stock_after']);
             self::assertSame('bodega', $history[0]['operator']);
             self::assertSame(2, $products->find($id)['stock']);
+            try {
+                $products->movement($id, 'entry', 1, 'Operador inexistente', 2147483647);
+                self::fail('El movimiento sin operador debe revertirse.');
+            } catch (PDOException $error) {
+                self::assertSame('23503', $error->getCode());
+            }
+            self::assertSame(2, $products->find($id)['stock']);
+            self::assertCount(3, $products->history($id));
             $counts = (new Dashboard())->counts();
             self::assertSame(1, $counts['products']);
             self::assertSame(1, $counts['low_stock']);
+
+            $db->exec(<<<'SQL'
+                INSERT INTO members (name, email) VALUES ('Miembro de prueba', 'dashboard@example.test');
+                INSERT INTO membership_types (name, price, duration_days) VALUES ('Prueba', 25, 30);
+                INSERT INTO payments (member_id, membership_type_id, amount, payment_date)
+                SELECT m.id, t.id, amount, (CURRENT_TIMESTAMP AT TIME ZONE 'UTC')::date + day_offset
+                FROM members m CROSS JOIN membership_types t
+                CROSS JOIN (VALUES (25.75, 0), (9.50, 0), (999.00, 1)) AS fixture(amount, day_offset)
+                WHERE t.name = 'Prueba';
+                INSERT INTO access_visits (member_id, entered_by, entered_at)
+                SELECT m.id, s.id, statement_timestamp()
+                FROM members m CROSS JOIN staff_users s WHERE s.username = 'bodega';
+                SQL);
+            $dashboard = new Dashboard();
+            $series = $dashboard->dailySeries();
+            self::assertCount(7, $series);
+            self::assertSame('0', $series[0]['income']);
+            self::assertSame(0, $series[0]['visits']);
+            self::assertSame('35.25', $series[6]['income']);
+            self::assertSame(1, $series[6]['visits']);
+            self::assertSame('35.25', $dashboard->summary()['monthly_income']);
+            $activity = $dashboard->recentActivity();
+            self::assertCount(6, $activity);
+            self::assertContains('payment', array_column($activity, 'kind'));
+            self::assertContains('visit', array_column($activity, 'kind'));
+            self::assertContains('stock', array_column($activity, 'kind'));
         } finally {
             if ($db->inTransaction()) {
                 $db->rollBack();

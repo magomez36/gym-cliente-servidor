@@ -143,7 +143,8 @@ final class Product
             $stmt->execute(['stock' => $after, 'id' => $product]);
 
             $stmt = $this->db->prepare(
-                'INSERT INTO product_movements (product_id, kind, stock_before, stock_after, reason, staff_id, created_at)
+                'INSERT INTO product_movements
+                    (product_id, kind, stock_before, stock_after, reason, staff_id, created_at)
                  VALUES (:product, :kind, :before, :after, :reason, :staff, clock_timestamp())'
             );
             $stmt->execute([

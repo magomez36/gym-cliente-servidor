@@ -1,0 +1,181 @@
+.pulso-dashboard {
+    display: grid;
+    gap: var(--space-6);
+}
+
+.pulso-dashboard :is(h1, h2, h3) {
+    margin: 0;
+    line-height: 1.2;
+}
+
+.dashboard-heading {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--space-4);
+}
+
+.dashboard-heading h1 {
+    font-size: clamp(1.75rem, 4vw, 2.75rem);
+}
+
+.dashboard-muted {
+    margin: var(--space-2) 0 0;
+    color: var(--color-muted);
+}
+
+.dashboard-kpis,
+.dashboard-activity,
+.dashboard-shortcuts {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+}
+
+.dashboard-kpis,
+.dashboard-trends,
+.dashboard-workspace {
+    display: grid;
+    gap: var(--space-4);
+}
+
+.dashboard-kpis {
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 10rem), 1fr));
+}
+
+.dashboard-kpis-secondary,
+.dashboard-trends {
+    margin-block-start: var(--space-4);
+}
+
+.dashboard-card,
+.dashboard-panel {
+    min-inline-size: 0;
+    border: 1px solid var(--color-line);
+    border-radius: var(--radius-panel);
+    background: var(--color-surface);
+    box-shadow: var(--shadow-panel);
+    padding: clamp(0.875rem, 3vw, 1.5rem);
+}
+
+.dashboard-card {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-2);
+    block-size: 100%;
+    border-block-start: 3px solid var(--color-primary);
+    color: var(--color-muted);
+    text-decoration: none;
+}
+
+.dashboard-card:hover {
+    background: var(--color-secondary);
+    text-decoration: underline;
+}
+
+.dashboard-card strong {
+    margin-block-start: auto;
+    color: var(--color-ink);
+    font-size: clamp(1.375rem, 3vw, 2rem);
+    line-height: 1.15;
+    overflow-wrap: anywhere;
+}
+
+.dashboard-kpis-secondary .dashboard-card {
+    border-block-start: 1px solid var(--color-line);
+}
+
+.dashboard-chart {
+    display: grid;
+    gap: var(--space-2);
+    margin: var(--space-4) 0 0;
+    font-variant-numeric: tabular-nums;
+}
+
+.dashboard-chart > div {
+    display: grid;
+    grid-template-columns: 3rem minmax(0, 1fr);
+    align-items: center;
+}
+
+.dashboard-chart dt,
+.dashboard-activity time {
+    color: var(--color-muted);
+    font-size: 0.875rem;
+}
+
+.dashboard-chart dd {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(5rem, auto);
+    align-items: center;
+    gap: var(--space-2);
+    margin: 0;
+    text-align: end;
+    overflow-wrap: anywhere;
+}
+
+.dashboard-track {
+    display: block;
+    border-radius: 1rem;
+    background: var(--color-secondary);
+}
+
+.dashboard-track > span {
+    display: block;
+    inline-size: var(--bar-width);
+    block-size: 0.625rem;
+    border-radius: inherit;
+    background: var(--color-primary);
+}
+
+.dashboard-chart-visits .dashboard-track > span {
+    background: var(--color-focus);
+}
+
+.dashboard-activity,
+.dashboard-shortcuts {
+    margin-block-start: var(--space-3);
+}
+
+.dashboard-activity li {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    gap: var(--space-1) var(--space-4);
+    border-block-end: 1px solid var(--color-line);
+    padding-block: var(--space-3);
+    overflow-wrap: anywhere;
+}
+
+.dashboard-activity li:last-child {
+    border: 0;
+    padding-block-end: 0;
+}
+
+.dashboard-activity li > div {
+    display: grid;
+    min-inline-size: 0;
+}
+
+.dashboard-shortcuts {
+    display: grid;
+    gap: var(--space-2);
+}
+
+.dashboard-shortcuts a {
+    display: flex;
+    justify-content: space-between;
+    gap: var(--space-2);
+}
+
+@media (min-width: 48rem) {
+    .dashboard-trends {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
+    .dashboard-workspace {
+        grid-template-columns: minmax(0, 2fr) minmax(0, 1fr);
+        align-items: start;
+    }
+}

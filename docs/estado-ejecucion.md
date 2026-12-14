@@ -2,7 +2,7 @@
 
 ## SPEC 007 · Productos y rediseño
 
-Rama activa `feature/spec-007-productos`, creada desde `e7f3c75` tras fusionar el PR 6. Se recuperaron esquema, modelo de inventario, rutas, pruebas preliminares y vistas iniciales. Sigue completar controlador y ficha, terminar los temas y el tablero, ejecutar el seeder aislado y verificar navegador y DevSecOps. El PR quedará abierto para revisión visual.
+Rama activa `feature/spec-007-productos`, creada desde `e7f3c75` tras fusionar el PR 6. Primer checkpoint publicado en `7b5eb3f`. Compose arrancó en `127.0.0.1:18097` con la base `pulso_demo`. ProductTest pasó con 29 aserciones. La corrida preliminar completa detectó el seeder aún ausente en la imagen; se debe reconstruir al terminar sus archivos y repetir la suite. Sigue completar la integración de las vistas, los temas y el tablero, cargar datos demo e inspeccionar capturas. El PR quedará abierto para revisión visual.
 
 ## SPEC 006 · Accesos
 

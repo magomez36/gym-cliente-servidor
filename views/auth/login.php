@@ -1,8 +1,11 @@
 <?php require __DIR__ . '/../layouts/header.php'; ?>
-<div class="page-header"><h1>Ingresar a Pulso</h1></div>
-<form class="form" method="post" action="/index.php?controller=auth&amp;action=authenticate">
+<form class="form login-card" method="post" action="/index.php?controller=auth&amp;action=authenticate"
+    aria-labelledby="login-heading">
+    <h1 id="login-heading">Ingresar a Pulso</h1>
     <?= csrfField() ?>
-    <?php if ($error !== ''): ?><p class="alert alert-error" role="alert"><?= e($error) ?></p><?php endif; ?>
+    <?php if ($error !== '') : ?>
+        <p class="alert alert-error" role="alert"><?= e($error) ?></p>
+    <?php endif; ?>
     <div class="form-group">
         <label for="username">Usuario</label>
         <input id="username" name="username" autocomplete="username" required>
@@ -11,6 +14,6 @@
         <label for="password">Contraseña</label>
         <input id="password" name="password" type="password" autocomplete="current-password" required>
     </div>
-    <button class="btn btn-primary">Ingresar</button>
+    <button class="btn btn-primary" type="submit">Ingresar</button>
 </form>
 <?php require __DIR__ . '/../layouts/footer.php'; ?>

@@ -32,7 +32,8 @@
                             </summary>
                             <?php require __DIR__ . '/_item-form.php'; ?>
                             <form method="post" class="actions"
-                                  action="/index.php?controller=routine&amp;action=deleteItem">
+                                  action="/index.php?controller=routine&amp;action=deleteItem"
+                                  data-confirm="¿Quitar este ejercicio de la rutina?">
                                 <?= csrfField() ?>
                                 <input type="hidden" name="id" value="<?= e($id) ?>">
                                 <input type="hidden" name="item_id" value="<?= e($itemId) ?>">

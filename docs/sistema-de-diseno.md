@@ -1,51 +1,46 @@
 # Sistema de diseño Pulso
 
-SPEC 001 · Estilos compartidos para Miembros, Clases y Pagos
+SPEC007 · Rediseño transversal
 
-## Identidad
+## Identidad y temas
 
-Pulso usa ciruela oscura en la cabecera y el pie, un trazo coral como motivo gráfico y superficies cálidas para el trabajo diario. El frambuesa distingue la acción principal de cada pantalla. Los títulos son compactos y de peso alto. La interfaz usa tipografía de sistema y una altura de línea base de 1,5.
+Pulso usa superficies y texto monocromáticos, tipografía de sistema y una altura de línea base de 1,5. Los títulos mantienen una jerarquía compacta. Las acciones empiezan con un verbo cuando ayuda a anticipar el resultado, como «Registrar pago» o «Guardar». Los estados se expresan en español con texto como «Activo», «Inactivo» o «Stock bajo».
 
-Usa español claro en títulos, acciones y mensajes. Empieza las acciones con un verbo cuando ayude a anticipar el resultado, como «Registrar pago» o «Guardar». Expresa los estados con texto legible, por ejemplo «Activo» o «Inactivo». El nombre que imprime el encabezado y los valores de estado vienen de las vistas existentes.
-
-## Patrones de referencia
-
-- Glofox Pro agrupa la operación diaria por tareas como agenda y clientes. En Pulso, Miembros, Clases y Pagos se mantienen a la vista en la navegación, y cada listado sitúa su acción principal antes de la tabla. [Guía de Glofox Pro](https://support.glofox.com/hc/en-us/articles/46421658646292-An-Overview-of-Glofox-Pro)
-- Mindbody Business reúne agenda, clientes y cobros en móvil. En Pulso, las acciones de alta y guardado ocupan el ancho disponible en pantallas estrechas, y los campos mantienen su etiqueta encima. [Mindbody Business App](https://www.mindbodyonline.com/business/business-app)
-
-## Tokens
-
-La hoja compartida define los tokens en `:root`. Los ratios corresponden a colores sólidos y se muestran redondeados.
-
-| Uso | Colores o medida | Contraste |
+| Token compartido | Claro | Oscuro |
 | --- | --- | --- |
-| Texto principal sobre fondo cálido | `#291e30` sobre `#f8f5f3` | 14,63:1 |
-| Texto secundario sobre panel | `#625467` sobre `#ffffff` | 7,04:1 |
-| Texto de navegación sobre ciruela | `#fdf8ff` sobre `#24182e` | 16,10:1 |
-| Acción principal | `#ffffff` sobre `#a12e4a` | 6,99:1 |
-| Éxito | `#205a45` sobre `#e6f4eb` | 7,09:1 |
-| Advertencia | `#704508` sobre `#fff1d5` | 7,39:1 |
-| Error o acción destructiva | `#9c2637` sobre `#fce8eb` | 6,51:1 |
-| Borde de campo sobre blanco | `#817186` sobre `#ffffff` | 4,53:1 |
-| Foco en contenido sobre fondo cálido | `#613682` sobre `#f8f5f3` | 8,20:1 |
-| Foco en navegación sobre ciruela | `#ff9f91` sobre `#24182e` | 8,53:1 |
+| Fondo `--color-page` | `#FAFAFA` | `#09090B` |
+| Superficie `--color-surface` | `#FFFFFF` | `#111113` |
+| Superficie elevada `--color-elevated` | `#FFFFFF` | `#18181B` |
+| Texto `--color-ink` | `#18181B` | `#FAFAFA` |
+| Texto secundario `--color-muted` | `#52525B` | `#A1A1AA` |
+| Separador `--color-line` | `#E4E4E7` | `#27272A` |
+| Borde de control `--color-control` | `#737373` | `#929292` |
+| Superficie secundaria `--color-secondary` | `#EDEDED` | `#242424` |
+| Superficie secundaria al pasar el puntero `--color-secondary-hover` | `#E0E0E0` | `#303030` |
+| Fondo primario al pasar el puntero `--color-primary-hover` | `#303030` | `#D9D9D9` |
+| Texto sobre acción primaria `--color-on-primary` | `#FFFFFF` | `#18181B` |
 
-La escala de espacio va de 0,25 a 3 rem. Los controles usan un radio de 0,625 rem y los paneles, de 1 rem. El ancho máximo del contenido es de 76 rem con márgenes laterales fluidos de 1 a 2 rem.
+`--color-primary` y `--color-focus` heredan `--color-ink`. Los estados usan los tokens `--color-success`, `--color-warning` y `--color-danger` para texto y sus variantes `-bg` para fondos. El texto visible, la variedad de borde y los roles de alertas distinguen los estados.
 
-## Componentes
+El selector `#pulso-theme` ofrece Sistema, Claro y Oscuro. `theme.js` lee la clave `pulso-theme` de `localStorage` antes de aplicar la hoja de estilos. Sistema sigue los cambios de preferencia del dispositivo mediante CSS. Si el navegador bloquea el almacenamiento, la selección funciona durante la visita actual.
 
-| Clases existentes | Uso |
+## Estructura y componentes
+
+- La barra lateral ocupa 15 rem y el contenido tiene un ancho máximo de 76 rem con márgenes fluidos de 1 a 2 rem. La escala de espaciado va de 0,25 a 3 rem. Los controles usan un radio de 0,625 rem y los paneles de 1 rem.
+- La navegación agrupa los módulos en Operación, Entrenamiento y Administración. El módulo actual lleva `aria-current="page"`. A 56 rem o menos, Menú abre la navegación en el flujo de la página. Escape lo cierra y devuelve el foco al botón. Sin JavaScript, la navegación permanece visible.
+- La zona de cuenta muestra el nombre de sesión y la acción Cerrar sesión. El acceso muestra el formulario centrado y el selector de tema en la cabecera. Los iconos Lucide de los controles son decorativos y acompañan texto visible.
+
+| Clases | Uso |
 | --- | --- |
-| `.header`, `.logo`, `.nav`, `.nav-link`, `.footer` | Marca, navegación y pie. El trazo de pulso es decorativo. Si una vista declara `aria-current="page"`, el enlace se subraya. |
-| `.actions`, `.btn`, `.btn-primary`, `.btn-secondary`, `.btn-danger`, `.btn-sm` | Alta o guardado como acción principal, edición o cancelación como secundaria y eliminación en la variante destructiva. `.btn-sm` mantiene la altura del objetivo táctil. |
-| `.table`, `.actions-cell`, `.text-center` | Listados con encabezados y acciones de fila. Los mensajes vacíos quedan alineados al inicio cuando la tabla se puede desplazar, para que se lean desde su posición inicial. |
-| `.form`, `.form-group`, `.form-actions`, `.error`, `.error-message` | Etiquetas sobre los campos, validación junto al control y acciones después de los campos. |
-| `.badge-success`, `.badge-warning`, `.alert-success`, `.alert-error` | Mensajes y estados identificados por su texto y reforzados por color. |
+| `.dashboard-grid`, `.dashboard-metric`, `.dashboard-value` | Cuadrícula compartida de métricas con columnas que se ajustan al espacio. `dashboard.css` puede usar los tokens de superficie, texto, espaciado, radio y sombra de `style.css`. |
+| `.actions`, `.btn`, `.btn-primary`, `.btn-secondary`, `.btn-danger`, `.btn-sm` | Alta o guardado como acción principal, edición o cancelación como secundaria y eliminación como destructiva. Las variantes mantienen objetivos de 44 px de alto. |
+| `.table`, `.actions-cell`, `.text-center` | Encabezados, listados y acciones de fila. Hasta 72 rem, las columnas pueden desplazarse dentro de la tabla y las acciones de fila se apilan. Las tablas desplazables llevan nombre accesible y `tabindex="0"` en la vista. |
+| `.form`, `.form-group`, `.form-actions`, `.error`, `.error-message` | Campos con etiqueta visible, mensajes de error junto al control y acciones al final. Usa `aria-invalid="true"` y asocia el error al campo cuando corresponda. |
+| `.badge-success`, `.badge-warning`, `.alert-success`, `.alert-error` | Estados con texto. Usa `role="status"` para confirmaciones y `role="alert"` para errores que deban anunciarse. |
 
-## Comportamiento adaptable y accesibilidad
+## Verificación
 
-- A 375 px la navegación queda debajo de la marca y los botones principales y de formulario ocupan el ancho disponible. Desde 48 rem hacia abajo, los listados desplazan sus columnas dentro de la propia tabla y apilan las acciones de fila. A 320 px, revisa también el reajuste del contenido general. [WCAG 2.2 · Reajuste](https://www.w3.org/WAI/WCAG22/Understanding/reflow.html)
-- Los enlaces de navegación, botones y campos tienen una altura mínima de 2,75 rem, equivalente a 44 px con el tamaño base del navegador de 16 px. [WCAG 2.2 · Tamaño mínimo del objetivo](https://www.w3.org/WAI/WCAG22/Understanding/target-size-minimum.html)
-- El foco de teclado usa un contorno de 3 px con separación de 3 px. Comprueba con Tab y Mayús+Tab la navegación, las acciones de fila y los formularios. En colores forzados, el contorno usa el color de resaltado del sistema. [WCAG 2.2 · Foco visible](https://www.w3.org/WAI/WCAG22/Understanding/focus-visible.html)
-- Para AA, verifica un mínimo de 4,5:1 para texto normal, 3:1 para texto grande y 3:1 para los límites o indicadores visuales necesarios para identificar controles y sus estados. Revisa también los estados al pasar el puntero y al enfocar. [WCAG 2.2 · Contraste mínimo](https://www.w3.org/WAI/WCAG22/Understanding/contrast-minimum.html), [WCAG 2.2 · Contraste no textual](https://www.w3.org/WAI/WCAG22/Understanding/non-text-contrast.html)
-- La comprobación de conformidad de las vistas completas incluye la semántica de las tablas desplazables por navegador y lector de pantalla, el nombre accesible de los controles y el anuncio de alertas y errores. Los dos últimos dependen del HTML y del comportamiento existentes.
+- A 375 y 1440 px, abre el acceso, Inicio y Productos. Comprueba el ancho del documento, el área desplazable de las tablas, la marca del módulo actual y las acciones principales.
+- Usa Tab, Mayús+Tab, Intro y Escape para comprobar el salto al contenido, el menú móvil, el selector, los formularios y la navegación. El foco tiene un contorno de 3 px con separación de 3 px y usa el color de resaltado del sistema en colores forzados.
+- Selecciona Oscuro, recarga y navega a otro módulo para comprobar la persistencia. Selecciona Sistema y alterna la preferencia del dispositivo.
+- El texto principal sobre el fondo alcanza 16,97:1 en claro y 19,06:1 en oscuro. Sobre el fondo secundario de interacción, el texto secundario alcanza 5,86:1 y 5,15:1 y los bordes de control 3,59:1 y 4,24:1. Revisa los nombres accesibles y el anuncio de errores con lector de pantalla. [WCAG 2.2 · Contraste mínimo](https://www.w3.org/WAI/WCAG22/Understanding/contrast-minimum.html) · [WCAG 2.2 · Contraste no textual](https://www.w3.org/WAI/WCAG22/Understanding/non-text-contrast.html)

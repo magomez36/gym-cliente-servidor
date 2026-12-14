@@ -36,7 +36,7 @@ require __DIR__ . '/../layouts/header.php';
                 <td><?= e($class['capacity']) ?></td>
                 <td class="actions-cell">
                     <form method="post" action="/index.php?controller=class&amp;action=delete"
-                          onsubmit="return confirm('¿Eliminar esta clase?')">
+                          data-confirm="¿Eliminar esta clase?">
                         <?= csrfField() ?>
                         <input type="hidden" name="id" value="<?= e($class['id']) ?>">
                         <a href="/index.php?controller=class&amp;action=edit&amp;id=<?= e($class['id']) ?>"
