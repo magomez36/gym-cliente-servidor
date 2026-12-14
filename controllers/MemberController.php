@@ -1,161 +1,142 @@
 <?php
-/**
- * Controlador de Miembros
- * 
- * Este controlador maneja las peticiones HTTP del CLIENTE y coordina
- * la comunicación entre la VISTA (cliente) y el MODELO (servidor).
- * 
- * Flujo Cliente-Servidor:
- * 1. CLIENTE envía petición HTTP → SERVIDOR (este controlador)
- * 2. SERVIDOR procesa → MODELO accede a base de datos
- * 3. SERVIDOR genera respuesta → CLIENTE recibe HTML
- */
 
-require_once __DIR__ . '/../models/Member.php';
+namespace App;
 
-class MemberController {
-    private $memberModel;
-    
-    public function __construct() {
-        $this->memberModel = new Member();
+use PDOException;
+
+class MemberController
+{
+    private Member $model;
+
+    public function __construct()
+    {
+        $this->model = new Member();
     }
-    
-    /**
-     * Maneja la petición GET del CLIENTE para listar miembros
-     * El SERVIDOR procesa y devuelve la vista con los datos
-     */
-    public function index() {
-        // SERVIDOR: Obtiene datos de la base de datos
-        $members = $this->memberModel->getAll();
-        
-        // SERVIDOR: Genera respuesta HTML para el CLIENTE
-        require_once __DIR__ . '/../views/members/index.php';
+
+    public function index(): void
+    {
+        $members = $this->model->getAll();
+        require __DIR__ . '/../views/members/index.php';
     }
-    
-    /**
-     * Maneja la petición GET del CLIENTE para mostrar formulario de creación
-     * El SERVIDOR devuelve el formulario HTML al CLIENTE
-     */
-    public function create() {
-        $errors = [];
-        require_once __DIR__ . '/../views/members/create.php';
+
+    public function create(): void
+    {
+        $this->showForm();
     }
-    
-    /**
-     * Maneja la petición POST del CLIENTE para crear un nuevo miembro
-     * El SERVIDOR procesa los datos y responde al CLIENTE
-     */
-    public function store() {
-        // SERVIDOR: Valida datos recibidos del CLIENTE
-        $errors = $this->validate($_POST);
-        
-        if (empty($errors)) {
-            // SERVIDOR: Guarda en base de datos
-            $id = $this->memberModel->create($_POST);
-            
-            // SERVIDOR: Redirige al CLIENTE a la lista
-            header('Location: /index.php?controller=member&action=index&success=created');
-            exit;
+
+    public function store(): void
+    {
+        $values = array_map(static fn (string $value): string => trim($value, " \t\n\r\v\f"), $_POST);
+        $errors = $this->validate($values);
+
+        if ($errors !== []) {
+            $this->showForm(values: $values, errors: $errors);
+            return;
         }
-        
-        // SERVIDOR: Devuelve formulario con errores al CLIENTE
-        require_once __DIR__ . '/../views/members/create.php';
+
+        $this->model->create($values);
+        redirectTo('controller=member&success=created');
     }
-    
-    /**
-     * Maneja la petición GET del CLIENTE para mostrar formulario de edición
-     */
-    public function edit() {
-        $id = $_GET['id'] ?? null;
-        
-        if (!$id) {
-            header('Location: /index.php?controller=member&action=index&error=not_found');
-            exit;
-        }
-        
-        // SERVIDOR: Obtiene datos del miembro
-        $member = $this->memberModel->getById($id);
-        
-        if (!$member) {
-            header('Location: /index.php?controller=member&action=index&error=not_found');
-            exit;
-        }
-        
-        $errors = [];
-        require_once __DIR__ . '/../views/members/edit.php';
+
+    public function edit(): void
+    {
+        $this->showForm((int) $_GET['id']);
     }
-    
-    /**
-     * Maneja la petición POST del CLIENTE para actualizar un miembro
-     */
-    public function update() {
-        $id = $_POST['id'] ?? null;
-        
-        if (!$id) {
-            header('Location: /index.php?controller=member&action=index&error=not_found');
-            exit;
+
+    public function update(): void
+    {
+        $id = (int) $_POST['id'];
+        $values = array_map(static fn (string $value): string => trim($value, " \t\n\r\v\f"), $_POST);
+        $errors = $this->validate($values, $id);
+
+        if ($errors !== []) {
+            $this->showForm($id, $values, $errors);
+            return;
         }
-        
-        // SERVIDOR: Valida datos del CLIENTE
-        $errors = $this->validate($_POST, $id);
-        
-        if (empty($errors)) {
-            // SERVIDOR: Actualiza en base de datos
-            $this->memberModel->update($id, $_POST);
-            
-            // SERVIDOR: Redirige al CLIENTE
-            header('Location: /index.php?controller=member&action=index&success=updated');
-            exit;
+
+        if (!$this->model->update($id, $values)) {
+            abortRequest(404, 'El miembro no existe.');
         }
-        
-        // SERVIDOR: Devuelve formulario con errores
-        $member = $this->memberModel->getById($id);
-        require_once __DIR__ . '/../views/members/edit.php';
+
+        redirectTo('controller=member&success=updated');
     }
-    
+
+    public function delete(): void
+    {
+        try {
+            $deleted = $this->model->delete((int) $_POST['id']);
+        } catch (PDOException $error) {
+            if (in_array($error->getCode(), ['23503', '23001'], true)) {
+                abortRequest(409, 'El miembro tiene pagos registrados y su historial debe conservarse.');
+            }
+
+            throw $error;
+        }
+
+        if (!$deleted) {
+            abortRequest(404, 'El miembro no existe.');
+        }
+
+        redirectTo('controller=member&success=deleted');
+    }
+
     /**
-     * Maneja la petición GET del CLIENTE para eliminar un miembro
+     * @param array<string, string> $values
+     * @param array<string, string> $errors
      */
-    public function delete() {
-        $id = $_GET['id'] ?? null;
-        
-        if ($id) {
-            // SERVIDOR: Elimina de la base de datos
-            $this->memberModel->delete($id);
-            header('Location: /index.php?controller=member&action=index&success=deleted');
+    private function showForm(?int $id = null, array $values = [], array $errors = []): void
+    {
+        $record = [];
+        if ($id !== null) {
+            $record = $this->model->getById($id);
+            if ($record === false) {
+                abortRequest(404, 'El miembro no existe.');
+            }
+        }
+
+        if ($errors !== []) {
+            http_response_code(422);
+        }
+
+        $values += $record;
+        if ($id === null) {
+            require __DIR__ . '/../views/members/create.php';
         } else {
-            header('Location: /index.php?controller=member&action=index&error=delete_failed');
+            require __DIR__ . '/../views/members/edit.php';
         }
-        exit;
     }
-    
+
     /**
-     * SERVIDOR: Valida los datos recibidos del CLIENTE
-     * 
-     * @param array $data Datos del formulario del CLIENTE
-     * @param int|null $excludeId ID a excluir en validación de email
-     * @return array Errores de validación
+     * @param array<string, string> $values
+     * @return array<string, string>
      */
-    private function validate($data, $excludeId = null) {
+    private function validate(array $values, ?int $id = null): array
+    {
         $errors = [];
-        
-        if (empty($data['name'])) {
-            $errors['name'] = 'El nombre es requerido';
+
+        if (preg_match('/\A[^\x00]{1,100}\z/u', $values['name'] ?? '') !== 1) {
+            $errors['name'] = 'Ingresa un nombre de hasta 100 caracteres.';
         }
-        
-        if (empty($data['email'])) {
-            $errors['email'] = 'El email es requerido';
-        } elseif (!filter_var($data['email'], FILTER_VALIDATE_EMAIL)) {
-            $errors['email'] = 'El email no es válido';
-        } elseif ($this->memberModel->emailExists($data['email'], $excludeId)) {
-            $errors['email'] = 'El email ya está registrado';
+
+        $email = $values['email'] ?? '';
+        if (strlen($email) > 100 || filter_var($email, FILTER_VALIDATE_EMAIL) === false) {
+            $errors['email'] = 'Ingresa un correo electrónico válido de hasta 100 caracteres.';
+        } elseif ($this->model->emailExists($email, $id)) {
+            $errors['email'] = 'Este correo electrónico ya está registrado.';
         }
-        
-        if (empty($data['registration_date'])) {
-            $errors['registration_date'] = 'La fecha de inscripción es requerida';
+
+        if (preg_match('/\A[^\x00]{0,20}\z/u', $values['phone'] ?? '') !== 1) {
+            $errors['phone'] = 'Ingresa un teléfono de hasta 20 caracteres.';
         }
-        
+
+        if (!validDate($values['registration_date'] ?? null)) {
+            $errors['registration_date'] = 'Ingresa una fecha de inscripción válida.';
+        }
+
+        if ($id !== null && !in_array($values['status'] ?? '', ['active', 'inactive', 'suspended'], true)) {
+            $errors['status'] = 'Selecciona un estado válido.';
+        }
+
         return $errors;
     }
 }
-

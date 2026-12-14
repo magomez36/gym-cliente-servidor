@@ -3,49 +3,38 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Sistema de Gestión de Gimnasio</title>
+    <title>Pulso · Gestión de gimnasio</title>
     <link rel="stylesheet" href="/assets/css/style.css">
 </head>
 <body>
-    <!-- CLIENTE: Esta es la interfaz que el usuario ve en su navegador -->
+    <a class="skip-link" href="#contenido">Saltar al contenido</a>
     <header class="header">
         <div class="container">
-            <h1 class="logo">🏋️ Gimnasio MVC</h1>
-            <nav class="nav">
-                <a href="/index.php?controller=member&action=index" class="nav-link">Miembros</a>
-                <a href="/index.php?controller=class&action=index" class="nav-link">Clases</a>
-                <a href="/index.php?controller=payment&action=index" class="nav-link">Pagos</a>
-            </nav>
+            <a class="logo" href="/">Pulso</a>
+            <?php if (!empty($_SESSION['staff'])): ?>
+                <nav class="nav" aria-label="Operación">
+                    <?php foreach (['member' => 'Miembros', 'class' => 'Clases', 'instructor' => 'Instructores', 'payment' => 'Pagos'] as $key => $label): ?>
+                        <a href="/index.php?controller=<?= e($key) ?>" class="nav-link"
+                            <?= ($_GET['controller'] ?? 'member') === $key ? 'aria-current="page"' : '' ?>><?= e($label) ?></a>
+                    <?php endforeach; ?>
+                </nav>
+                <form method="post" action="/index.php?controller=auth&amp;action=logout">
+                    <?= csrfField() ?>
+                    <button class="btn btn-secondary">Cerrar sesión</button>
+                </form>
+            <?php endif; ?>
         </div>
     </header>
-    
-    <main class="main container">
-        <!-- Mensajes de éxito/error del SERVIDOR al CLIENTE -->
-        <?php if (isset($_GET['success'])): ?>
-            <div class="alert alert-success">
-                <?php
-                $messages = [
-                    'created' => 'Registro creado exitosamente',
-                    'updated' => 'Registro actualizado exitosamente',
-                    'deleted' => 'Registro eliminado exitosamente'
-                ];
-                echo $messages[$_GET['success']] ?? 'Operación exitosa';
-                ?>
-            </div>
+    <main class="main container" id="contenido" tabindex="-1">
+        <?php
+        $success = ['created' => 'Registro creado.', 'updated' => 'Registro actualizado.', 'deleted' => 'Registro eliminado.'];
+        $errorsByCode = ['not_found' => 'Registro no encontrado.', 'delete_failed' => 'No se pudo eliminar el registro.'];
+        $feedback = $_GET['success'] ?? '';
+        $failure = $_GET['error'] ?? '';
+        ?>
+        <?php if (is_string($feedback) && isset($success[$feedback])): ?>
+            <p class="alert alert-success" role="status"><?= e($success[$feedback]) ?></p>
         <?php endif; ?>
-        
-        <?php if (isset($_GET['error'])): ?>
-            <div class="alert alert-error">
-                <?php
-                $messages = [
-                    'not_found' => 'Registro no encontrado',
-                    'delete_failed' => 'Error al eliminar el registro'
-                ];
-                echo $messages[$_GET['error']] ?? 'Ha ocurrido un error';
-                ?>
-            </div>
+        <?php if (is_string($failure) && isset($errorsByCode[$failure])): ?>
+            <p class="alert alert-error" role="alert"><?= e($errorsByCode[$failure]) ?></p>
         <?php endif; ?>
-
-
-
-

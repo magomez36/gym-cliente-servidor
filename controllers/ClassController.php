@@ -1,153 +1,144 @@
 <?php
-/**
- * Controlador de Clases
- * 
- * Este controlador maneja las peticiones HTTP del CLIENTE y coordina
- * la comunicación entre la VISTA (cliente) y el MODELO (servidor).
- */
 
-require_once __DIR__ . '/../models/Class.php';
+namespace App;
 
-class ClassController {
-    private $classModel;
-    
-    public function __construct() {
-        $this->classModel = new ClassModel();
+class ClassController
+{
+    private ClassModel $model;
+    private Instructor $instructorModel;
+
+    public function __construct()
+    {
+        $this->model = new ClassModel();
+        $this->instructorModel = new Instructor();
     }
-    
-    /**
-     * Maneja la petición GET del CLIENTE para listar clases
-     */
-    public function index() {
-        // SERVIDOR: Obtiene datos de la base de datos
-        $classes = $this->classModel->getAll();
-        
-        // SERVIDOR: Genera respuesta HTML para el CLIENTE
-        require_once __DIR__ . '/../views/classes/index.php';
+
+    public function index(): void
+    {
+        $classes = $this->model->getAll();
+        require __DIR__ . '/../views/classes/index.php';
     }
-    
-    /**
-     * Maneja la petición GET del CLIENTE para mostrar formulario de creación
-     */
-    public function create() {
-        $errors = [];
-        require_once __DIR__ . '/../views/classes/create.php';
+
+    public function create(): void
+    {
+        $this->showForm();
     }
-    
-    /**
-     * Maneja la petición POST del CLIENTE para crear una nueva clase
-     */
-    public function store() {
-        // SERVIDOR: Valida datos recibidos del CLIENTE
-        $errors = $this->validate($_POST);
-        
-        if (empty($errors)) {
-            // SERVIDOR: Guarda en base de datos
-            $id = $this->classModel->create($_POST);
-            
-            // SERVIDOR: Redirige al CLIENTE
-            header('Location: /index.php?controller=class&action=index&success=created');
-            exit;
+
+    public function store(): void
+    {
+        $values = array_map(static fn (string $value): string => trim($value, " \t\n\r\v\f"), $_POST);
+        $errors = $this->validate($values);
+
+        if ($errors !== []) {
+            $this->showForm(values: $values, errors: $errors);
+            return;
         }
-        
-        // SERVIDOR: Devuelve formulario con errores al CLIENTE
-        require_once __DIR__ . '/../views/classes/create.php';
+
+        $data = $values;
+        unset($data['instructor']);
+        $data['instructor_id'] = ($values['instructor_id'] ?? '') === '' ? null : (int) $values['instructor_id'];
+        $this->model->create($data);
+        redirectTo('controller=class&success=created');
     }
-    
-    /**
-     * Maneja la petición GET del CLIENTE para mostrar formulario de edición
-     */
-    public function edit() {
-        $id = $_GET['id'] ?? null;
-        
-        if (!$id) {
-            header('Location: /index.php?controller=class&action=index&error=not_found');
-            exit;
-        }
-        
-        // SERVIDOR: Obtiene datos de la clase
-        $class = $this->classModel->getById($id);
-        
-        if (!$class) {
-            header('Location: /index.php?controller=class&action=index&error=not_found');
-            exit;
-        }
-        
-        $errors = [];
-        require_once __DIR__ . '/../views/classes/edit.php';
+
+    public function edit(): void
+    {
+        $this->showForm((int) $_GET['id']);
     }
-    
-    /**
-     * Maneja la petición POST del CLIENTE para actualizar una clase
-     */
-    public function update() {
-        $id = $_POST['id'] ?? null;
-        
-        if (!$id) {
-            header('Location: /index.php?controller=class&action=index&error=not_found');
-            exit;
+
+    public function update(): void
+    {
+        $id = (int) $_POST['id'];
+        $values = array_map(static fn (string $value): string => trim($value, " \t\n\r\v\f"), $_POST);
+        $errors = $this->validate($values);
+
+        if ($errors !== []) {
+            $this->showForm($id, $values, $errors);
+            return;
         }
-        
-        // SERVIDOR: Valida datos del CLIENTE
-        $errors = $this->validate($_POST);
-        
-        if (empty($errors)) {
-            // SERVIDOR: Actualiza en base de datos
-            $this->classModel->update($id, $_POST);
-            
-            // SERVIDOR: Redirige al CLIENTE
-            header('Location: /index.php?controller=class&action=index&success=updated');
-            exit;
+
+        $data = $values;
+        unset($data['instructor']);
+        $data['instructor_id'] = ($values['instructor_id'] ?? '') === '' ? null : (int) $values['instructor_id'];
+        if (!$this->model->update($id, $data)) {
+            abortRequest(404, 'La clase no existe.');
         }
-        
-        // SERVIDOR: Devuelve formulario con errores
-        $class = $this->classModel->getById($id);
-        require_once __DIR__ . '/../views/classes/edit.php';
+
+        redirectTo('controller=class&success=updated');
     }
-    
+
+    public function delete(): void
+    {
+        if (!$this->model->delete((int) $_POST['id'])) {
+            abortRequest(404, 'La clase no existe.');
+        }
+
+        redirectTo('controller=class&success=deleted');
+    }
+
     /**
-     * Maneja la petición GET del CLIENTE para eliminar una clase
+     * @param array<string, string> $values
+     * @param array<string, string> $errors
      */
-    public function delete() {
-        $id = $_GET['id'] ?? null;
-        
-        if ($id) {
-            // SERVIDOR: Elimina de la base de datos
-            $this->classModel->delete($id);
-            header('Location: /index.php?controller=class&action=index&success=deleted');
+    private function showForm(?int $id = null, array $values = [], array $errors = []): void
+    {
+        $record = [];
+        if ($id !== null) {
+            $record = $this->model->getById($id);
+            if ($record === false) {
+                abortRequest(404, 'La clase no existe.');
+            }
+        }
+
+        if ($errors !== []) {
+            http_response_code(422);
+        }
+
+        $instructors = $this->instructorModel->getAll();
+        $values += $record;
+        if ($id === null) {
+            require __DIR__ . '/../views/classes/create.php';
         } else {
-            header('Location: /index.php?controller=class&action=index&error=delete_failed');
+            require __DIR__ . '/../views/classes/edit.php';
         }
-        exit;
     }
-    
+
     /**
-     * SERVIDOR: Valida los datos recibidos del CLIENTE
+     * @param array<string, string> $values
+     * @return array<string, string>
      */
-    private function validate($data) {
+    private function validate(array $values): array
+    {
         $errors = [];
-        
-        if (empty($data['name'])) {
-            $errors['name'] = 'El nombre de la clase es requerido';
+
+        if (preg_match('/\A[^\x00]{1,100}\z/u', $values['name'] ?? '') !== 1) {
+            $errors['name'] = 'Ingresa un nombre de hasta 100 caracteres.';
         }
-        
-        if (empty($data['instructor'])) {
-            $errors['instructor'] = 'El instructor es requerido';
+
+        $instructorId = $values['instructor_id'] ?? '';
+        if (
+            $instructorId !== ''
+            && (!validId($instructorId) || $this->instructorModel->getById((int) $instructorId) === false)
+        ) {
+            $errors['instructor_id'] = 'Selecciona un instructor registrado.';
         }
-        
-        if (empty($data['schedule_time'])) {
-            $errors['schedule_time'] = 'El horario es requerido';
+
+        if (preg_match('/\A(?:[01][0-9]|2[0-3]):[0-5][0-9](?::[0-5][0-9])?\z/', $values['schedule_time'] ?? '') !== 1) {
+            $errors['schedule_time'] = 'Ingresa un horario válido.';
         }
-        
-        if (empty($data['schedule_days'])) {
-            $errors['schedule_days'] = 'Los días de la semana son requeridos';
+
+        if (preg_match('/\A[^\x00]{1,50}\z/u', $values['schedule_days'] ?? '') !== 1) {
+            $errors['schedule_days'] = 'Ingresa los días de la semana en hasta 50 caracteres.';
         }
-        
-        if (empty($data['capacity']) || !is_numeric($data['capacity']) || $data['capacity'] <= 0) {
-            $errors['capacity'] = 'La capacidad debe ser un número mayor a 0';
+
+        if (!validId($values['capacity'] ?? null)) {
+            $errors['capacity'] = 'Ingresa una capacidad entera entre 1 y 2147483647.';
         }
-        
+
+        if (preg_match('/\A[^\x00]*\z/u', $values['description'] ?? '') !== 1) {
+            $errors['description'] = 'Ingresa una descripción válida.';
+        }
+
         return $errors;
     }
 }
-

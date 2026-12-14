@@ -1,0 +1,8 @@
+# Modelo de datos
+
+- members identifica al miembro por ID y correo único. El estado controla su actividad.
+- instructors conserva correo único, contacto, especialidad, fecha de alta y estado.
+- classes registra horario, días, capacidad e instructor. Se conserva el texto de clases anteriores.
+- membership_types ofrece duración y precio. payments enlaza tipo y miembro mediante claves foráneas y registra fecha, método e importe.
+- El historial de pagos impide eliminar el miembro relacionado.
+- staff_users conserva el identificador del operador, el usuario único y el hash de contraseña.

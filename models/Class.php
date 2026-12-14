@@ -1,97 +1,90 @@
 <?php
-/**
- * Modelo de Clase
- * 
- * Este modelo representa la capa de acceso a datos para las clases de entrenamiento.
- * Se ejecuta en el SERVIDOR y se comunica con la base de datos.
- */
 
-require_once __DIR__ . '/../config/database.php';
+namespace App;
 
-class ClassModel {
-    private $db;
-    
-    public function __construct() {
-        $database = Database::getInstance();
-        $this->db = $database->getConnection();
+use PDO;
+
+class ClassModel
+{
+    private PDO $db;
+
+    public function __construct()
+    {
+        $this->db = Database::getInstance()->getConnection();
     }
-    
-    /**
-     * Obtiene todas las clases desde el SERVIDOR de base de datos
-     * 
-     * @return array Lista de clases
-     */
-    public function getAll() {
-        $stmt = $this->db->query("SELECT * FROM classes ORDER BY schedule_time ASC");
-        return $stmt->fetchAll();
+
+    /** @return list<array<string, mixed>> */
+    public function getAll(): array
+    {
+        $sql = "SELECT c.*, COALESCE(i.name, c.instructor) AS instructor_name
+                FROM classes c
+                LEFT JOIN instructors i ON c.instructor_id = i.id
+                ORDER BY c.schedule_time, c.id";
+        return $this->db->query($sql)->fetchAll();
     }
-    
-    /**
-     * Obtiene una clase por ID desde el SERVIDOR
-     * 
-     * @param int $id ID de la clase
-     * @return array|false Datos de la clase o false si no existe
-     */
-    public function getById($id) {
-        $stmt = $this->db->prepare("SELECT * FROM classes WHERE id = :id");
+
+    /** @return array<string, mixed>|false */
+    public function getById(int $id): array|false
+    {
+        $sql = "SELECT c.*, COALESCE(i.name, c.instructor) AS instructor_name
+                FROM classes c
+                LEFT JOIN instructors i ON c.instructor_id = i.id
+                WHERE c.id = :id";
+        $stmt = $this->db->prepare($sql);
         $stmt->execute(['id' => $id]);
         return $stmt->fetch();
     }
-    
-    /**
-     * Crea una nueva clase en el SERVIDOR de base de datos
-     * 
-     * @param array $data Datos de la clase
-     * @return int ID de la clase creada
-     */
-    public function create($data) {
-        $sql = "INSERT INTO classes (name, instructor, schedule_time, schedule_days, capacity, description) 
-                VALUES (:name, :instructor, :schedule_time, :schedule_days, :capacity, :description)";
+
+    /** @param array<string, string|int|null> $data */
+    public function create(array $data): int
+    {
+        $sql = "INSERT INTO classes
+                    (name, instructor, instructor_id, schedule_time, schedule_days, capacity, description)
+                VALUES (:name, :instructor, :instructor_id, :schedule_time, :schedule_days, :capacity, :description)
+                RETURNING id";
         $stmt = $this->db->prepare($sql);
         $stmt->execute([
             'name' => $data['name'],
-            'instructor' => $data['instructor'],
+            'instructor' => $data['instructor'] ?? null,
+            'instructor_id' => $data['instructor_id'] ?? null,
             'schedule_time' => $data['schedule_time'],
             'schedule_days' => $data['schedule_days'],
             'capacity' => $data['capacity'],
-            'description' => $data['description'] ?? null
+            'description' => $data['description'] ?? null,
         ]);
-        return $this->db->lastInsertId();
+        return (int) $stmt->fetchColumn();
     }
-    
-    /**
-     * Actualiza una clase existente en el SERVIDOR
-     * 
-     * @param int $id ID de la clase
-     * @param array $data Datos actualizados
-     * @return bool True si se actualizó correctamente
-     */
-    public function update($id, $data) {
-        $sql = "UPDATE classes 
-                SET name = :name, instructor = :instructor, schedule_time = :schedule_time, 
-                    schedule_days = :schedule_days, capacity = :capacity, description = :description
+
+    /** @param array<string, string|int|null> $data */
+    public function update(int $id, array $data): bool
+    {
+        $sql = "UPDATE classes
+                SET name = :name,
+                    instructor = COALESCE(:instructor, instructor),
+                    instructor_id = :instructor_id,
+                    schedule_time = :schedule_time,
+                    schedule_days = :schedule_days,
+                    capacity = :capacity,
+                    description = :description
                 WHERE id = :id";
         $stmt = $this->db->prepare($sql);
-        return $stmt->execute([
+        $stmt->execute([
             'id' => $id,
             'name' => $data['name'],
-            'instructor' => $data['instructor'],
+            'instructor' => $data['instructor'] ?? null,
+            'instructor_id' => $data['instructor_id'] ?? null,
             'schedule_time' => $data['schedule_time'],
             'schedule_days' => $data['schedule_days'],
             'capacity' => $data['capacity'],
-            'description' => $data['description'] ?? null
+            'description' => $data['description'] ?? null,
         ]);
+        return $stmt->rowCount() === 1;
     }
-    
-    /**
-     * Elimina una clase del SERVIDOR de base de datos
-     * 
-     * @param int $id ID de la clase
-     * @return bool True si se eliminó correctamente
-     */
-    public function delete($id) {
-        $stmt = $this->db->prepare("DELETE FROM classes WHERE id = :id");
-        return $stmt->execute(['id' => $id]);
+
+    public function delete(int $id): bool
+    {
+        $stmt = $this->db->prepare('DELETE FROM classes WHERE id = :id');
+        $stmt->execute(['id' => $id]);
+        return $stmt->rowCount() === 1;
     }
 }
-

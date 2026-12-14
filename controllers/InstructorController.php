@@ -1,152 +1,134 @@
 <?php
-/**
- * Controlador de Instructores
- * 
- * Este controlador maneja las peticiones HTTP del CLIENTE y coordina
- * la comunicación entre la VISTA (cliente) y el MODELO (servidor).
- */
 
-require_once __DIR__ . '/../models/Instructor.php';
+namespace App;
 
-class InstructorController {
-    private $instructorModel;
-    
-    public function __construct() {
-        $this->instructorModel = new Instructor();
+class InstructorController
+{
+    private Instructor $model;
+
+    public function __construct()
+    {
+        $this->model = new Instructor();
     }
-    
-    /**
-     * Maneja la petición GET del CLIENTE para listar instructores
-     */
-    public function index() {
-        // SERVIDOR: Obtiene datos de la base de datos
-        $instructors = $this->instructorModel->getAll();
-        
-        // SERVIDOR: Genera respuesta HTML para el CLIENTE
-        require_once __DIR__ . '/../views/instructors/index.php';
+
+    public function index(): void
+    {
+        $instructors = $this->model->getAll();
+        require __DIR__ . '/../views/instructors/index.php';
     }
-    
-    /**
-     * Maneja la petición GET del CLIENTE para mostrar formulario de creación
-     */
-    public function create() {
-        $errors = [];
-        require_once __DIR__ . '/../views/instructors/create.php';
+
+    public function create(): void
+    {
+        $this->showForm();
     }
-    
-    /**
-     * Maneja la petición POST del CLIENTE para crear un nuevo instructor
-     */
-    public function store() {
-        // SERVIDOR: Valida datos recibidos del CLIENTE
-        $errors = $this->validate($_POST);
-        
-        if (empty($errors)) {
-            // SERVIDOR: Guarda en base de datos
-            $id = $this->instructorModel->create($_POST);
-            
-            // SERVIDOR: Redirige al CLIENTE a la lista
-            header('Location: /index.php?controller=instructor&action=index&success=created');
-            exit;
+
+    public function store(): void
+    {
+        $values = array_map(static fn (string $value): string => trim($value, " \t\n\r\v\f"), $_POST);
+        $errors = $this->validate($values);
+
+        if ($errors !== []) {
+            $this->showForm(values: $values, errors: $errors);
+            return;
         }
-        
-        // SERVIDOR: Devuelve formulario con errores al CLIENTE
-        require_once __DIR__ . '/../views/instructors/create.php';
+
+        $this->model->create($values);
+        redirectTo('controller=instructor&success=created');
     }
-    
-    /**
-     * Maneja la petición GET del CLIENTE para mostrar formulario de edición
-     */
-    public function edit() {
-        $id = $_GET['id'] ?? null;
-        
-        if (!$id) {
-            header('Location: /index.php?controller=instructor&action=index&error=not_found');
-            exit;
-        }
-        
-        // SERVIDOR: Obtiene datos del instructor
-        $instructor = $this->instructorModel->getById($id);
-        
-        if (!$instructor) {
-            header('Location: /index.php?controller=instructor&action=index&error=not_found');
-            exit;
-        }
-        
-        $errors = [];
-        require_once __DIR__ . '/../views/instructors/edit.php';
+
+    public function edit(): void
+    {
+        $this->showForm((int) $_GET['id']);
     }
-    
-    /**
-     * Maneja la petición POST del CLIENTE para actualizar un instructor
-     */
-    public function update() {
-        $id = $_POST['id'] ?? null;
-        
-        if (!$id) {
-            header('Location: /index.php?controller=instructor&action=index&error=not_found');
-            exit;
+
+    public function update(): void
+    {
+        $id = (int) $_POST['id'];
+        $values = array_map(static fn (string $value): string => trim($value, " \t\n\r\v\f"), $_POST);
+        $errors = $this->validate($values, $id);
+
+        if ($errors !== []) {
+            $this->showForm($id, $values, $errors);
+            return;
         }
-        
-        // SERVIDOR: Valida datos del CLIENTE
-        $errors = $this->validate($_POST, $id);
-        
-        if (empty($errors)) {
-            // SERVIDOR: Actualiza en base de datos
-            $this->instructorModel->update($id, $_POST);
-            
-            // SERVIDOR: Redirige al CLIENTE
-            header('Location: /index.php?controller=instructor&action=index&success=updated');
-            exit;
+
+        if (!$this->model->update($id, $values)) {
+            abortRequest(404, 'El instructor no existe.');
         }
-        
-        // SERVIDOR: Devuelve formulario con errores
-        $instructor = $this->instructorModel->getById($id);
-        require_once __DIR__ . '/../views/instructors/edit.php';
+
+        redirectTo('controller=instructor&success=updated');
     }
-    
+
+    public function delete(): void
+    {
+        if (!$this->model->delete((int) $_POST['id'])) {
+            abortRequest(404, 'El instructor no existe.');
+        }
+
+        redirectTo('controller=instructor&success=deleted');
+    }
+
     /**
-     * Maneja la petición GET del CLIENTE para eliminar un instructor
+     * @param array<string, string> $values
+     * @param array<string, string> $errors
      */
-    public function delete() {
-        $id = $_GET['id'] ?? null;
-        
-        if ($id) {
-            // SERVIDOR: Elimina de la base de datos
-            $this->instructorModel->delete($id);
-            header('Location: /index.php?controller=instructor&action=index&success=deleted');
+    private function showForm(?int $id = null, array $values = [], array $errors = []): void
+    {
+        $record = [];
+        if ($id !== null) {
+            $record = $this->model->getById($id);
+            if ($record === false) {
+                abortRequest(404, 'El instructor no existe.');
+            }
+        }
+
+        if ($errors !== []) {
+            http_response_code(422);
+        }
+
+        $values += $record;
+        if ($id === null) {
+            require __DIR__ . '/../views/instructors/create.php';
         } else {
-            header('Location: /index.php?controller=instructor&action=index&error=delete_failed');
+            require __DIR__ . '/../views/instructors/edit.php';
         }
-        exit;
     }
-    
+
     /**
-     * SERVIDOR: Valida los datos recibidos del CLIENTE
-     * 
-     * @param array $data Datos del formulario del CLIENTE
-     * @param int|null $excludeId ID a excluir en validación de email
-     * @return array Errores de validación
+     * @param array<string, string> $values
+     * @return array<string, string>
      */
-    private function validate($data, $excludeId = null) {
+    private function validate(array $values, ?int $id = null): array
+    {
         $errors = [];
-        
-        if (empty($data['name'])) {
-            $errors['name'] = 'El nombre es requerido';
+
+        if (preg_match('/\A[^\x00]{1,100}\z/u', $values['name'] ?? '') !== 1) {
+            $errors['name'] = 'Ingresa un nombre de hasta 100 caracteres.';
         }
-        
-        if (empty($data['email'])) {
-            $errors['email'] = 'El email es requerido';
-        } elseif (!filter_var($data['email'], FILTER_VALIDATE_EMAIL)) {
-            $errors['email'] = 'El email no es válido';
-        } elseif ($this->instructorModel->emailExists($data['email'], $excludeId)) {
-            $errors['email'] = 'El email ya está registrado';
+
+        $email = $values['email'] ?? '';
+        if (strlen($email) > 100 || filter_var($email, FILTER_VALIDATE_EMAIL) === false) {
+            $errors['email'] = 'Ingresa un correo electrónico válido de hasta 100 caracteres.';
+        } elseif ($this->model->emailExists($email, $id)) {
+            $errors['email'] = 'Este correo electrónico ya está registrado.';
         }
-        
-        if (empty($data['hire_date'])) {
-            $errors['hire_date'] = 'La fecha de contratación es requerida';
+
+        if (preg_match('/\A[^\x00]{0,20}\z/u', $values['phone'] ?? '') !== 1) {
+            $errors['phone'] = 'Ingresa un teléfono de hasta 20 caracteres.';
         }
-        
+
+        if (preg_match('/\A[^\x00]{0,100}\z/u', $values['specialization'] ?? '') !== 1) {
+            $errors['specialization'] = 'Ingresa una especialidad de hasta 100 caracteres.';
+        }
+
+        if (!validDate($values['hire_date'] ?? null)) {
+            $errors['hire_date'] = 'Ingresa una fecha de contratación válida.';
+        }
+
+        if ($id !== null && !in_array($values['status'] ?? '', ['active', 'inactive', 'suspended'], true)) {
+            $errors['status'] = 'Selecciona un estado válido.';
+        }
+
         return $errors;
     }
 }

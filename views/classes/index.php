@@ -1,56 +1,53 @@
 <?php
-/**
- * Vista: Lista de Clases
- * 
- * CLIENTE: Muestra las clases recibidas del SERVIDOR
- */
-
-require_once __DIR__ . '/../layouts/header.php';
+require __DIR__ . '/../layouts/header.php';
 ?>
 
-<h2>Gestión de Clases</h2>
+<h2 id="classes-heading">Clases</h2>
 
 <div class="actions">
-    <a href="/index.php?controller=class&action=create" class="btn btn-primary">➕ Nueva Clase</a>
+    <a href="/index.php?controller=class&amp;action=create" class="btn btn-primary">Nueva clase</a>
 </div>
 
-<table class="table">
+<table class="table" tabindex="0" aria-labelledby="classes-heading">
     <thead>
         <tr>
-            <th>ID</th>
-            <th>Nombre</th>
-            <th>Instructor</th>
-            <th>Horario</th>
-            <th>Días</th>
-            <th>Capacidad</th>
-            <th>Acciones</th>
+            <th scope="col">ID</th>
+            <th scope="col">Nombre</th>
+            <th scope="col">Instructor</th>
+            <th scope="col">Horario</th>
+            <th scope="col">Días</th>
+            <th scope="col">Capacidad</th>
+            <th scope="col">Acciones</th>
         </tr>
     </thead>
     <tbody>
-        <?php if (empty($classes)): ?>
+        <?php if ($classes === []) : ?>
             <tr>
-                <td colspan="7" class="text-center">No hay clases registradas</td>
+                <td colspan="7" class="text-center">No hay clases registradas.</td>
             </tr>
-        <?php else: ?>
-            <?php foreach ($classes as $class): ?>
-                <tr>
-                    <td><?php echo htmlspecialchars($class['id']); ?></td>
-                    <td><?php echo htmlspecialchars($class['name']); ?></td>
-                    <td><?php echo htmlspecialchars($class['instructor']); ?></td>
-                    <td><?php echo htmlspecialchars(date('H:i', strtotime($class['schedule_time']))); ?></td>
-                    <td><?php echo htmlspecialchars($class['schedule_days']); ?></td>
-                    <td><?php echo htmlspecialchars($class['capacity']); ?></td>
-                    <td class="actions-cell">
-                        <a href="/index.php?controller=class&action=edit&id=<?php echo $class['id']; ?>" class="btn btn-sm btn-secondary">Editar</a>
-                        <a href="/index.php?controller=class&action=delete&id=<?php echo $class['id']; ?>" 
-                           class="btn btn-sm btn-danger" 
-                           onclick="return confirm('¿Está seguro de eliminar esta clase?')">Eliminar</a>
-                    </td>
-                </tr>
-            <?php endforeach; ?>
         <?php endif; ?>
+        <?php foreach ($classes as $class) : ?>
+            <tr>
+                <td><?= e($class['id']) ?></td>
+                <td><?= e($class['name']) ?></td>
+                <td><?= e($class['instructor_name'] ?: 'Sin asignar') ?></td>
+                <td><?= e(substr($class['schedule_time'], 0, 5)) ?></td>
+                <td><?= e($class['schedule_days']) ?></td>
+                <td><?= e($class['capacity']) ?></td>
+                <td class="actions-cell">
+                    <form method="post" action="/index.php?controller=class&amp;action=delete"
+                          onsubmit="return confirm('¿Eliminar esta clase?')">
+                        <?= csrfField() ?>
+                        <input type="hidden" name="id" value="<?= e($class['id']) ?>">
+                        <a href="/index.php?controller=class&amp;action=edit&amp;id=<?= e($class['id']) ?>"
+                           class="btn btn-sm btn-secondary" aria-label="Editar <?= e($class['name']) ?>">Editar</a>
+                        <button type="submit" class="btn btn-sm btn-danger"
+                                aria-label="Eliminar <?= e($class['name']) ?>">Eliminar</button>
+                    </form>
+                </td>
+            </tr>
+        <?php endforeach; ?>
     </tbody>
 </table>
 
-<?php require_once __DIR__ . '/../layouts/footer.php'; ?>
-
+<?php require __DIR__ . '/../layouts/footer.php'; ?>
