@@ -2,44 +2,80 @@
 
 namespace App;
 
+use DateTimeImmutable;
+use DateTimeZone;
+
 final class DashboardController
 {
+    private const DAYS = ['domingo', 'lunes', 'martes', 'miércoles', 'jueves', 'viernes', 'sábado'];
+    private const MONTHS = [
+        'enero', 'febrero', 'marzo', 'abril', 'mayo', 'junio',
+        'julio', 'agosto', 'septiembre', 'octubre', 'noviembre', 'diciembre',
+    ];
+
     public function index(): void
     {
         $dashboard = new Dashboard();
         $summary = $dashboard->summary();
         $series = $dashboard->dailySeries();
         $activity = $dashboard->recentActivity();
+        $lowStock = (new Product())->search('', '', true);
+        $maintenance = (new Locker())->search('', 'maintenance');
         $url = static fn (string $query): string => '/index.php?controller=' . $query;
-        $money = static fn (string|int $value): string => '$' . number_format((float) $value, 2, ',', '.');
+        $money = static fn (string|int|float $value): string => '$' . number_format((float) $value, 2, ',', '.');
         $integer = static fn (int $value): string => number_format($value, 0, ',', '.');
+
+        $today = new DateTimeImmutable('now', new DateTimeZone('UTC'));
+        $todayLabel = ucfirst(self::DAYS[(int) $today->format('w')]) . ', ' . $today->format('j') . ' de '
+            . self::MONTHS[(int) $today->format('n') - 1] . ' de ' . $today->format('Y');
+        $weekIncome = array_sum(array_map('floatval', array_column($series, 'income')));
+        $weekVisits = array_sum(array_map('intval', array_column($series, 'visits')));
+
         $primaryMetrics = [
-            ['Ingresos del mes', $money($summary['monthly_income']), 'payment'],
-            ['Miembros activos', $integer((int) $summary['active_members']), 'member'],
-            ['Visitas abiertas', $integer((int) $summary['open_visits']), 'access'],
-            ['Productos en stock bajo', $integer((int) $summary['low_stock']), 'product&low=1'],
+            [
+                'payment', 'Ingresos del mes', $money($summary['monthly_income']),
+                $integer((int) $summary['monthly_payments']) . ' pagos registrados', 'payment',
+            ],
+            [
+                'member', 'Miembros activos', $integer((int) $summary['active_members']),
+                'Con estado activo', 'member',
+            ],
+            [
+                'access', 'Dentro ahora', $integer((int) $summary['open_visits']),
+                'Sin salida registrada', 'access',
+            ],
+            [
+                'locker', 'Casilleros libres', $integer((int) $summary['available_lockers']),
+                $integer(count($maintenance)) . ' en mantenimiento', 'locker&status=available',
+            ],
+            [
+                'product', 'Stock bajo', $integer((int) $summary['low_stock']),
+                'de ' . $integer((int) $summary['products']) . ' productos', 'product&low=1',
+            ],
         ];
         $shortcuts = [
-            ['Buscar miembro para un acceso', 'access'],
-            ['Nuevo miembro', 'member&action=create'],
-            ['Gestionar inventario', 'product'],
+            ['access', 'Registrar acceso', 'access'],
+            ['member', 'Nuevo miembro', 'member&action=create'],
+            ['payment', 'Registrar pago', 'payment&action=create'],
+            ['locker', 'Asignar casillero', 'locker&status=available'],
+            ['product', 'Mover inventario', 'product'],
         ];
         $charts = [
-            ['income', 'Ingresos por día', $money],
-            ['visits', 'Visitas por día', $integer],
+            ['income', 'Ingresos por día', $money, 'Total 7 días: ' . $money($weekIncome), 'USD'],
+            ['visits', 'Visitas por día', $integer, 'Total 7 días: ' . $integer($weekVisits), 'entradas'],
         ];
         $activityLabels = ['payment' => 'Pago registrado', 'visit' => 'Entrada registrada', 'stock' => 'Inventario'];
+        $activityIcons = ['payment' => 'payment', 'visit' => 'access', 'stock' => 'product'];
         $stockLabels = ['entry' => 'Entrada de stock', 'exit' => 'Salida de stock', 'adjustment' => 'Ajuste de stock'];
         $metrics = [
-            ['scheduled_classes', 'Clases registradas', 'class'],
+            ['scheduled_classes', 'Clases', 'class'],
             ['active_instructors', 'Instructores activos', 'instructor'],
-            ['monthly_payments', 'Pagos del mes', 'payment'],
             ['active_services', 'Servicios activos', 'service'],
-            ['available_lockers', 'Casilleros disponibles', 'locker'],
-            ['routines', 'Rutinas registradas', 'routine'],
+            ['routines', 'Rutinas', 'routine'],
             ['diet_plans', 'Planes de alimentación', 'diet'],
-            ['products', 'Productos registrados', 'product'],
+            ['products', 'Productos', 'product'],
         ];
+        $styles = ['dashboard.css'];
         require __DIR__ . '/../views/dashboard/index.php';
     }
 }

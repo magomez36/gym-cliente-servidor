@@ -16,3 +16,18 @@ if (membershipType && amount) {
         }
     });
 }
+
+// Mostrar u ocultar la contraseña sin alterar el envío del formulario.
+document.querySelectorAll('[data-password-toggle]').forEach((button) => {
+    const input = document.getElementById(button.getAttribute('aria-controls'));
+    if (!input) {
+        return;
+    }
+    button.hidden = false;
+    button.addEventListener('click', () => {
+        const visible = input.type === 'password';
+        input.type = visible ? 'text' : 'password';
+        button.setAttribute('aria-pressed', String(visible));
+        button.querySelector('[data-label]').textContent = visible ? 'Ocultar' : 'Mostrar';
+    });
+});

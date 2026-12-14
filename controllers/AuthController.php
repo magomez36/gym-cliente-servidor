@@ -6,6 +6,9 @@ final class AuthController
 {
     public function login(): void
     {
+        if (!empty($_SESSION['staff'])) {
+            redirectTo('controller=dashboard');
+        }
         $error = '';
         require __DIR__ . '/../views/auth/login.php';
     }

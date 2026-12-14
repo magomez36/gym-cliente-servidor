@@ -36,9 +36,21 @@ printf '%s' "$password" |
   docker compose exec -T app php -r 'echo password_hash(stream_get_contents(STDIN), PASSWORD_DEFAULT), PHP_EOL;' |
   docker compose exec -T app php bin/create-staff.php recepcion
 
+# Rutas públicas mínimas: la presentación y el acceso. El resto exige sesión.
+expect_status 200 ''
+grep -Fq 'controller=auth&amp;action=login' "$work_dir/body"
+if grep -Eq 'name="_csrf"|@example|Resumen del gimnasio' "$work_dir/body"; then
+  echo 'La presentación pública expone formularios o datos internos' >&2
+  exit 1
+fi
+expect_status 200 '?controller=home'
+expect_status 405 '?controller=home' --data ''
+expect_status 303 '?controller=dashboard'
+expect_header "Location: /index.php$login_route"
 expect_status 303 "$members_route"
 expect_header "Location: /index.php$login_route"
 expect_status 404 '?controller=member&action=inexistente'
+expect_status 404 '?controller=../config'
 
 expect_status 200 "$login_route"
 token=$(csrf_token)
@@ -50,6 +62,10 @@ unset password
 
 expect_status 200 '?controller=dashboard'
 grep -Fq 'Resumen del gimnasio' "$work_dir/body"
+expect_status 200 ''
+grep -Fq 'Resumen del gimnasio' "$work_dir/body"
+expect_status 303 "$login_route"
+expect_header 'Location: /index.php?controller=dashboard'
 
 expect_status 200 "$members_route"
 token=$(csrf_token)
@@ -62,3 +78,5 @@ expect_status 303 '?controller=auth&action=logout' --data-urlencode "_csrf=$toke
 expect_header "Location: /index.php$login_route"
 expect_status 303 "$members_route"
 expect_header "Location: /index.php$login_route"
+expect_status 200 ''
+grep -Fq 'Iniciar sesión' "$work_dir/body"

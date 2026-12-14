@@ -20,6 +20,32 @@ class Member
         return $this->db->query($sql)->fetchAll();
     }
 
+    /**
+     * Busca por nombre o correo y filtra por estado; cadenas vacías no filtran.
+     *
+     * @return list<array<string, mixed>>
+     */
+    public function search(string $query, string $status): array
+    {
+        $sql = "SELECT * FROM members
+                WHERE (strpos(lower(name), lower(:name_query)) > 0 OR strpos(lower(email), lower(:email_query)) > 0)";
+        $params = ['name_query' => $query, 'email_query' => $query];
+        if ($status !== '') {
+            $sql .= ' AND status = :status';
+            $params['status'] = $status;
+        }
+        $stmt = $this->db->prepare($sql . ' ORDER BY created_at DESC, id DESC');
+        $stmt->execute($params);
+        return $stmt->fetchAll();
+    }
+
+    /** @return array<string, int> Recuento de miembros por estado. */
+    public function statusCounts(): array
+    {
+        $sql = "SELECT status, count(*) AS total FROM members GROUP BY status";
+        return array_map('intval', $this->db->query($sql)->fetchAll(PDO::FETCH_KEY_PAIR));
+    }
+
     /** @return array<string, mixed>|false */
     public function getById(int $id): array|false
     {
