@@ -1,5 +1,23 @@
 # Estado de ejecución
 
+## SPEC 007 · Refinamiento de aceptación visual
+
+Rama `feature/spec-007-productos`, continuada desde `7414b59` sin reescribir el historial. Checkpoints: `a33de6b` (identidad, home, login, tema y tablero), `146e770` (módulos) y `f9e2924` (documentación). Tareas T007–T011 completas. T012 queda abierta hasta la aceptación visual del propietario.
+
+Verificaciones locales del 14 de diciembre de 2026 en el proyecto Compose desechable `pulso-redesign-ci` (PHP 8.2.36 y PostgreSQL 16), con la misma secuencia que el workflow:
+
+- `composer validate --strict` válido, `composer audit` sin avisos, sintaxis PHP correcta, PHPCS sin incidencias y PHPStan nivel 5 sin errores.
+- Login y presentación con 200 antes de iniciar PostgreSQL.
+- `check-auth.sh`: 19 controles. Presentación pública 200 sin formularios ni datos internos, POST sobre ella 405, tablero y módulos 303 al login, ruta inexistente 404, login 303 al tablero, raíz autenticada con el tablero, login con sesión 303 al tablero, GET de mutación 405, POST sin CSRF 403, logout 303 y regreso a la presentación.
+- PHPUnit con PostgreSQL: 25 pruebas y 216 aserciones, entre ellas la nueva `MemberSearchTest`. `node --test tests/theme.test.cjs`: 4 pruebas.
+- Gitleaks 8.30.0 sin fugas y Semgrep 1.170.0 con 0 hallazgos sobre la exportación de `146e770`.
+- Paquete: TAR de 1,18 MB, construido con `COMPOSER_NO_DEV=1` y arrancado solo desde el contenido extraído. Login, presentación, fuente, imagen, favicon, `public.css`, `CREDITOS.txt` y la licencia de Inter responden 200.
+- Chromium con axe-core sobre la demo 18097: 16 rutas × 2 temas × 2 anchos (375 y 1440), sin infracciones WCAG 2.2 A/AA automatizadas, sin desbordamiento horizontal, sin errores JS, sin recursos 4xx y sin peticiones a otros orígenes. Además, 14 interacciones: tema inicial Sistema, luna y `aria-pressed`, persistencia hacia el login, Sistema siguiendo al SO en ambos sentidos, mostrar y ocultar la contraseña, menú móvil con Escape y retorno del foco, y persistencia tras cerrar sesión y en la presentación.
+- Seeder: una segunda ejecución informa `Productos demo creados: 0.` y la ejecución sin `PULSO_DEMO=1` termina con código 1. Recuentos: 40 miembros, 8 instructores, 12 clases, 80 pagos, 10 servicios, 30 casilleros, 35 ejercicios, 10 rutinas, 8 dietas, 150 visitas, 25 productos y 60 movimientos.
+- La demo `pulso-spec007-demo` se reconstruyó con `up --build --no-deps app`, conservando su volumen. Se añadió el operador local `revision` para la revisión; su contraseña no está en el repositorio.
+
+Pendiente: DevSecOps del último commit publicado (se enlaza en el PR), la aceptación visual del propietario, la revisión con lector de pantalla y la demostración física con dos equipos.
+
 ## SPEC 007 · Productos y rediseño
 
 Rama activa `feature/spec-007-productos`, creada desde `e7f3c75`. Checkpoints `7b5eb3f` y `29ed8c1`. Compose en `127.0.0.1:18097` con `pulso_demo`. La suite pasó con 24 pruebas PHP y 209 aserciones, más 2 pruebas de temas. El seeder se ejecutó dos veces y las cantidades permanecieron en 40 miembros, 8 instructores, 12 clases, 80 pagos, 10 servicios, 30 casilleros, 35 ejercicios, 10 rutinas, 8 dietas, 150 visitas, 25 productos y 60 movimientos.
