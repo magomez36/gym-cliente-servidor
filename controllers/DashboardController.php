@@ -28,7 +28,11 @@ final class DashboardController
         $today = new DateTimeImmutable('now', new DateTimeZone('UTC'));
         $todayLabel = ucfirst(self::DAYS[(int) $today->format('w')]) . ', ' . $today->format('j') . ' de '
             . self::MONTHS[(int) $today->format('n') - 1] . ' de ' . $today->format('Y');
-        $weekIncome = array_sum(array_map('floatval', array_column($series, 'income')));
+        // Suma en centavos enteros: los importes llegan como texto decimal desde PostgreSQL.
+        $weekIncome = array_sum(array_map(
+            static fn (string $value): int => (int) round(100 * (float) $value),
+            array_column($series, 'income'),
+        )) / 100;
         $weekVisits = array_sum(array_map('intval', array_column($series, 'visits')));
 
         $primaryMetrics = [

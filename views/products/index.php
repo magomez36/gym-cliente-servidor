@@ -1,8 +1,16 @@
 <?php require __DIR__ . '/../layouts/header.php'; ?>
 
-<h2>Productos e inventario</h2>
+<?php
+$bannerTitle = 'Productos e inventario';
+$bannerText = 'Existencias, mínimos y movimientos de los productos a la venta en el gimnasio.';
+$bannerImage = ['botella-y-mancuerna.webp', 800, 1066];
+$bannerFocus = '50% 55%';
+require __DIR__ . '/../partials/page-banner.php';
+$lowCount = count(array_filter($products, static fn (array $item): bool => $item['stock'] <= $item['minimum_stock']));
+?>
 <div class="actions">
-    <a href="#product-new-heading" class="btn btn-primary">Nuevo producto</a>
+    <a href="#product-new-heading" class="btn btn-primary"><?= icon('plus') ?>Nuevo producto</a>
+    <a href="/index.php?controller=product&amp;low=1" class="btn btn-secondary">Ver stock bajo</a>
 </div>
 
 <h3 id="product-filters-heading">Buscar productos</h3>
@@ -41,18 +49,28 @@
 
 <h3 id="product-list-heading">Inventario</h3>
 <?php if ($products === []) : ?>
-    <p>
-        <?= $q !== '' || $category !== '' || $low
-            ? 'No se encontraron productos con esos filtros.'
-            : 'Todavía no hay productos registrados.' ?>
+    <p class="empty-state" role="status">
+        <?php if ($q !== '' || $category !== '' || $low) : ?>
+            <strong>Sin coincidencias</strong>
+            No se encontraron productos con esos filtros.
+            <a href="/index.php?controller=product">Limpiar filtros</a>
+        <?php else : ?>
+            <strong>Inventario vacío</strong>
+            Todavía no hay productos registrados. Crea el primero con el formulario de abajo.
+        <?php endif; ?>
     </p>
 <?php else : ?>
+    <ul class="summary-strip" aria-label="Resumen del listado">
+        <li><span>Productos en el listado</span><strong><?= e(count($products)) ?></strong></li>
+        <li><span>En stock bajo</span><strong><?= e($lowCount) ?></strong></li>
+        <li><span>Unidades en existencia</span><strong><?= e(array_sum(array_column($products, 'stock'))) ?></strong></li>
+    </ul>
     <table class="table" tabindex="0" aria-labelledby="product-list-heading">
         <thead>
             <tr>
                 <th scope="col">Producto</th>
                 <th scope="col">Categoría</th>
-                <th scope="col">Precio</th>
+                <th scope="col" class="num">Precio</th>
                 <th scope="col">Stock</th>
                 <th scope="col">Acción</th>
             </tr>
@@ -60,14 +78,25 @@
         <tbody>
             <?php foreach ($products as $listedProduct) : ?>
                 <tr>
-                    <td><strong><?= e($listedProduct['name']) ?></strong><br>SKU <?= e($listedProduct['sku']) ?></td>
-                    <td><?= e($listedProduct['category']) ?></td>
-                    <td><?= e(str_replace('.', ',', (string) $listedProduct['price'])) ?></td>
+                    <?php
+                    $isLow = $listedProduct['stock'] <= $listedProduct['minimum_stock'];
+                    $level = min(100, (int) round(100 * $listedProduct['stock']
+                        / max(1, 3 * $listedProduct['minimum_stock'])));
+                    ?>
                     <td>
-                        <?= e($listedProduct['stock']) ?> unidades<br>
-                        Mínimo <?= e($listedProduct['minimum_stock']) ?>
-                        <?php if ($listedProduct['stock'] <= $listedProduct['minimum_stock']) : ?>
-                            <br><span class="badge badge-warning">Stock bajo</span>
+                        <span class="cell-main"><?= e($listedProduct['name']) ?></span>
+                        <span class="cell-sub">SKU <?= e($listedProduct['sku']) ?></span>
+                    </td>
+                    <td><span class="badge badge-neutral"><?= e($listedProduct['category']) ?></span></td>
+                    <td class="num">$<?= e(number_format((float) $listedProduct['price'], 2, ',', '.')) ?></td>
+                    <td>
+                        <span class="cell-main"><?= e($listedProduct['stock']) ?> unidades</span>
+                        <span class="cell-sub">Mínimo <?= e($listedProduct['minimum_stock']) ?></span>
+                        <span class="stock-meter <?= $isLow ? 'is-low' : '' ?>" aria-hidden="true">
+                            <span style="--level: <?= e($level) ?>%"></span>
+                        </span>
+                        <?php if ($isLow) : ?>
+                            <span class="badge badge-warning">Stock bajo</span>
                         <?php endif; ?>
                     </td>
                     <td class="actions-cell">

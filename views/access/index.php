@@ -18,12 +18,17 @@ $checkOutUrl = $accessUrl(['action' => 'checkOut'] + $searchFilter + $historyFil
 require __DIR__ . '/../layouts/header.php';
 ?>
 
-<h2>Accesos</h2>
+<div class="page-header">
+    <div>
+        <h2 class="page-title">Accesos</h2>
+        <p>Estación de recepción: busca al miembro, comprueba su estado y registra la entrada o la salida.</p>
+    </div>
+</div>
 <?php if ($error !== '') : ?>
     <p class="alert alert-error" role="alert" tabindex="-1" autofocus><?= e($error) ?></p>
 <?php endif; ?>
 
-<h3 id="access-search-heading">Buscar miembros</h3>
+<h3 id="access-search-heading" class="sr-only">Buscar miembros</h3>
 <form method="get" action="/index.php" class="form" aria-labelledby="access-search-heading">
     <input type="hidden" name="controller" value="access">
     <?php foreach ($historyFilters as $field => $value) : ?>

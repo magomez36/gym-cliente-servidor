@@ -109,7 +109,7 @@ body {
     color: var(--color-ink);
     font-family: var(--font-sans);
     font-size: 1rem;
-    font-feature-settings: "cv11", "ss01";
+    font-feature-settings: "cv11";
     line-height: 1.55;
     -webkit-font-smoothing: antialiased;
 }
@@ -721,6 +721,7 @@ a {
 /* Tablas */
 .table {
     inline-size: 100%;
+    overflow-wrap: normal;
     border: 1px solid var(--color-line);
     border-spacing: 0;
     border-radius: var(--radius-panel);
@@ -1166,6 +1167,44 @@ details > summary.btn::-webkit-details-marker {
     font-weight: 600;
 }
 
+/* Tarjetas de catálogo */
+.card-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(min(100%, 17rem), 1fr));
+    gap: var(--space-3);
+    margin-block-end: var(--space-5);
+}
+
+.card {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-2);
+    min-inline-size: 0;
+    padding: var(--space-4);
+    border: 1px solid var(--color-line);
+    border-radius: var(--radius-panel);
+    background: var(--color-surface);
+}
+
+.card h4 {
+    margin: 0;
+    font-size: var(--text-md);
+}
+
+.card p {
+    margin: 0;
+    color: var(--color-muted);
+    font-size: var(--text-sm);
+}
+
+.card details {
+    margin-block-start: auto;
+}
+
+.card:has(details[open]) {
+    grid-column: 1 / -1;
+}
+
 /* Casilleros */
 .locker-grid {
     display: grid;
@@ -1314,6 +1353,11 @@ details > summary.btn::-webkit-details-marker {
     .table th,
     .table td {
         padding: var(--space-3);
+    }
+
+    /* Las filas conservan sus palabras; la tabla se desplaza dentro de su propio contenedor. */
+    .table td {
+        white-space: nowrap;
     }
 }
 

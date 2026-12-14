@@ -2,7 +2,14 @@
 require __DIR__ . '/../layouts/header.php';
 ?>
 
-<h2 id="classes-heading">Clases</h2>
+<?php
+$bannerTitle = 'Clases';
+$bannerText = 'Horarios, instructor asignado y capacidad de cada clase grupal.';
+$bannerImage = ['clase-grupal-yoga-1200.webp', 1200, 675];
+$bannerFocus = '70% 30%';
+$bannerId = 'classes-heading';
+require __DIR__ . '/../partials/page-banner.php';
+?>
 
 <div class="actions">
     <a href="/index.php?controller=class&amp;action=create" class="btn btn-primary">Nueva clase</a>
@@ -11,8 +18,7 @@ require __DIR__ . '/../layouts/header.php';
 <table class="table" tabindex="0" aria-labelledby="classes-heading">
     <thead>
         <tr>
-            <th scope="col">ID</th>
-            <th scope="col">Nombre</th>
+            <th scope="col">Clase</th>
             <th scope="col">Instructor</th>
             <th scope="col">Horario</th>
             <th scope="col">Días</th>
@@ -23,17 +29,21 @@ require __DIR__ . '/../layouts/header.php';
     <tbody>
         <?php if ($classes === []) : ?>
             <tr>
-                <td colspan="7" class="text-center">No hay clases registradas.</td>
+                <td colspan="6" class="text-center">No hay clases registradas.</td>
             </tr>
         <?php endif; ?>
         <?php foreach ($classes as $class) : ?>
             <tr>
-                <td><?= e($class['id']) ?></td>
-                <td><?= e($class['name']) ?></td>
+                <td>
+                    <span class="cell-main"><?= e($class['name']) ?></span>
+                    <?php if (($class['description'] ?? '') !== '') : ?>
+                        <span class="cell-sub"><?= e($class['description']) ?></span>
+                    <?php endif; ?>
+                </td>
                 <td><?= e($class['instructor_name'] ?: 'Sin asignar') ?></td>
-                <td><?= e(substr($class['schedule_time'], 0, 5)) ?></td>
-                <td><?= e($class['schedule_days']) ?></td>
-                <td><?= e($class['capacity']) ?></td>
+                <td><time class="cell-main"><?= e(substr($class['schedule_time'], 0, 5)) ?></time></td>
+                <td><span class="badge badge-neutral"><?= e($class['schedule_days']) ?></span></td>
+                <td><?= e($class['capacity']) ?> plazas</td>
                 <td class="actions-cell">
                     <form method="post" action="/index.php?controller=class&amp;action=delete"
                           data-confirm="¿Eliminar esta clase?">

@@ -1,15 +1,18 @@
+<div class="week-grid">
 <?php foreach ($days as $dayNumber => $dayName) : ?>
+    <section class="week-day <?= $week[$dayNumber] === [] ? 'is-empty' : '' ?>">
     <h4><?= e($dayName) ?></h4>
     <?php if ($week[$dayNumber] === []) : ?>
-        <p>Día sin ejercicios.</p>
+        <p>Día de descanso: sin ejercicios.</p>
     <?php else : ?>
         <ul>
             <?php foreach ($week[$dayNumber] as $item) : ?>
                 <li>
                     <strong><?= e($item['exercise_name']) ?></strong>
-                    <p>
-                        Series <?= e($item['sets']) ?> · Repeticiones <?= e($item['reps']) ?>
-                        · <?= e($item['rest_seconds']) ?> s de descanso
+                    <p class="metric-chips">
+                        <span><?= e($item['sets']) ?> series</span>
+                        <span><?= e($item['reps']) ?> repeticiones</span>
+                        <span><?= e($item['rest_seconds']) ?> s de descanso</span>
                     </p>
                     <?php if ($item['exercise_instructions'] !== '') : ?>
                         <p><strong>Indicaciones del ejercicio</strong><br>
@@ -48,4 +51,6 @@
             <?php endforeach; ?>
         </ul>
     <?php endif; ?>
+    </section>
 <?php endforeach; ?>
+</div>

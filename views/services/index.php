@@ -1,6 +1,13 @@
 <?php require __DIR__ . '/../layouts/header.php'; ?>
 
-<h2 id="services-heading">Servicios</h2>
+<?php
+$bannerTitle = 'Servicios';
+$bannerText = 'Catálogo de servicios con precio, duración y estado.';
+$bannerImage = ['clase-grupal-yoga-1200.webp', 1200, 675];
+$bannerFocus = '60% 35%';
+$bannerId = 'services-heading';
+require __DIR__ . '/../partials/page-banner.php';
+?>
 
 <div class="actions">
     <a href="/index.php?controller=service&amp;action=create" class="btn btn-primary">Nuevo servicio</a>
@@ -58,18 +65,23 @@
         <?php endif; ?>
         <?php foreach ($services as $service) : ?>
             <tr>
-                <td><?= e($service['name']) ?></td>
-                <td><?= e($service['category']) ?></td>
+                <td>
+                    <span class="cell-main"><?= e($service['name']) ?></span>
+                    <?php if (($service['description'] ?? '') !== '') : ?>
+                        <span class="cell-sub"><?= e($service['description']) ?></span>
+                    <?php endif; ?>
+                </td>
+                <td><span class="badge badge-neutral"><?= e($service['category']) ?></span></td>
                 <td>
                     <?= $service['price'] === null
-                        ? 'Sin tarifa' : e(str_replace('.', ',', (string) $service['price'])) ?>
+                        ? 'Sin tarifa' : e('$' . number_format((float) $service['price'], 2, ',', '.')) ?>
                 </td>
                 <td>
                     <?= $service['duration_minutes'] === null
                         ? 'Sin duración' : e($service['duration_minutes']) . ' min' ?>
                 </td>
                 <td>
-                    <span class="badge <?= $service['is_active'] ? 'badge-success' : 'badge-warning' ?>">
+                    <span class="badge <?= $service['is_active'] ? 'badge-success' : 'badge-neutral' ?>">
                         <?= $service['is_active'] ? 'Activo' : 'Inactivo' ?>
                     </span>
                 </td>
