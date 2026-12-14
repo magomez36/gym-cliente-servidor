@@ -6,4 +6,5 @@
 - Usa el [sistema de diseño](docs/sistema-de-diseno.md) para cada pantalla. Verifica español, 375 px, teclado, foco y contraste AA.
 - Prueba primero, ejecuta integración con PostgreSQL y conserva evidencias reproducibles. Marca como pendientes las verificaciones sin resultado.
 - Una spec, una rama y un PR. Trabaja sobre la última main. Usa commits tipo(spec-NNN): descripción. Publica exclusivamente en origin. Integra con squash tras revisión y controles verdes.
+- Conserva permanentemente cada rama de especificación, local y remota, con sus commits y PR. Mantén desactivado el borrado automático después de fusionar.
 - El integrador reserva rutas por agente, controla archivos compartidos y opera Git. Cada módulo posee su controlador, modelo, vistas, migración y pruebas. Router, configuración, diseño, esquemas compartidos y CI pertenecen al integrador. Las revisiones son de solo lectura.
