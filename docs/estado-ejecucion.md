@@ -2,7 +2,9 @@
 
 ## SPEC 007 · Productos y rediseño
 
-Rama activa `feature/spec-007-productos`, creada desde `e7f3c75` tras fusionar el PR 6. Primer checkpoint publicado en `7b5eb3f`. Compose arrancó en `127.0.0.1:18097` con la base `pulso_demo`. ProductTest pasó con 29 aserciones. La corrida preliminar completa detectó el seeder aún ausente en la imagen; se debe reconstruir al terminar sus archivos y repetir la suite. Sigue completar la integración de las vistas, los temas y el tablero, cargar datos demo e inspeccionar capturas. El PR quedará abierto para revisión visual.
+Rama activa `feature/spec-007-productos`, creada desde `e7f3c75`. Checkpoints `7b5eb3f` y `29ed8c1`. Compose en `127.0.0.1:18097` con `pulso_demo`. La suite pasó con 24 pruebas PHP y 209 aserciones, más 2 pruebas de temas. El seeder se ejecutó dos veces y las cantidades permanecieron en 40 miembros, 8 instructores, 12 clases, 80 pagos, 10 servicios, 30 casilleros, 35 ejercicios, 10 rutinas, 8 dietas, 150 visitas, 25 productos y 60 movimientos.
+
+Se corrigieron los avisos de estilo, la compatibilidad de la restricción de pagos en PostgreSQL 18, la pérdida de foco al cambiar el ancho y el filtro de actividad reciente de pagos. La revisión visual usa Chromium en Compose con datos sintéticos. El [PR 7](https://github.com/magomez36/gym-cliente-servidor/pull/7) sigue abierto para revisión visual. El [primer pipeline](https://github.com/magomez36/gym-cliente-servidor/actions/runs/49400049655) pasó. Confirmar el CI del último commit y conservar las siete ramas. Sigue pendiente grabar la demostración con dos equipos físicos.
 
 ## SPEC 006 · Accesos
 

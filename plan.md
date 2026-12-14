@@ -12,4 +12,4 @@ La rama de cada fila se conserva localmente y en origin después del squash como
 | 004 | feature/spec-004-rutinas | 003 | Ejercicios, rutinas y asignación | Integrada en e799f52 · PR #4 |
 | 005 | feature/spec-005-dietas-semanales | 004 | Planes semanales y asignación | Integrada en 9525640 · PR #5 |
 | 006 | feature/spec-006-accesos | 005 | Entradas y salidas físicas | En desarrollo |
-| 007 | feature/spec-007-productos | 006 | Inventario, tablero, rediseño transversal y datos de demostración | En desarrollo |
+| 007 | feature/spec-007-productos | 006 | Inventario, tablero, rediseño transversal y datos de demostración | [PR #7](https://github.com/magomez36/gym-cliente-servidor/pull/7) · Revisión visual pendiente |

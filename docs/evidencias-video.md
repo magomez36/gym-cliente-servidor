@@ -28,6 +28,8 @@ DevSecOps integra seguridad, calidad y operación en el ciclo de desarrollo. En 
 
 ## Guion y capturas
 
+Capturas de la aplicación real con datos sintéticos de SPEC 007. [Login claro](capturas-spec-007/1440-light-dark-login.png), [login oscuro](capturas-spec-007/1440-dark-light-login.png), [tablero claro](capturas-spec-007/1440-light-dark-dashboard.png), [tablero oscuro](capturas-spec-007/1440-dark-light-dashboard.png), [tablero móvil claro](capturas-spec-007/375-light-dark-dashboard.png), [tablero móvil oscuro](capturas-spec-007/375-dark-light-dashboard.png). El [PR 7](https://github.com/magomez36/gym-cliente-servidor/pull/7) conserva los checks y la revisión.
+
 | Tiempo | Mostrar | Explicar |
 |---|---|---|
 | 0:00–0:35 | Roadmap, rama de una spec y PR fusionado | SDD enlaza requisitos, tareas, cambios y pruebas. Las ramas se conservan como evidencia |

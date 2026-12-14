@@ -86,7 +86,7 @@
                 <?php foreach ($shortcuts as [$label, $destination]) : ?>
                     <li>
                         <a class="btn btn-secondary" href="<?= e($url($destination)) ?>">
-                            <?= e($label) ?><span aria-hidden="true">→</span>
+                            <?= e($label) ?>
                         </a>
                     </li>
                 <?php endforeach; ?>
