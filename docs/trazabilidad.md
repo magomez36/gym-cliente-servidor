@@ -15,3 +15,4 @@
 | RF-003-02 | T002–T005 | LockerTest.php comprueba asignación, conflictos de miembro y casillero y rechazo en mantenimiento. Alta y asignación HTTP |
 | RF-003-03 | T003–T005 | LockerTest.php comprueba liberación, historial y rechazo de una devolución obsoleta tras reasignar. Recorrido HTTP conserva el miembro al liberar |
 | RNF-003-01 | T002–T006 | Índices parciales, bloqueos de fila, transacciones, control de sesión y CSRF |
+| RNF-001 en Casilleros | T005–T006 | Listado e historial sin desbordamiento a 375 px. Teclado, foco y tabla desplazable verificados en Chrome sobre Compose |

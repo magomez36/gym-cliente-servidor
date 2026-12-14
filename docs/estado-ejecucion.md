@@ -2,7 +2,7 @@
 
 ## SPEC 003 · Casilleros
 
-Rama activa `feature/spec-003-casilleros`, creada desde `main` en `5ba84b3cdb74d45acfeeed08000a16fed8d3973f`. Implementación inicial en `0450485`, guion y checkpoint en `5ba430d`. Se corrigió la devolución obsoleta al exigir el ID de asignación y consultar estado e historial en una sola sentencia. La migración, PHPCS, PHPStan y PHPUnit pasaron en Compose con PostgreSQL 16 (9 pruebas, 48 aserciones). El recorrido HTTP actualizado comprobó alta, consulta, asignación, liberación e historial. Próximo paso: completar la revisión final, abrir el PR y comprobar DevSecOps.
+Rama activa `feature/spec-003-casilleros`, creada desde `main` en `5ba84b3cdb74d45acfeeed08000a16fed8d3973f`. La revisión independiente cerró el riesgo de devolución obsoleta en `c4ee452` con un ID de asignación y una lectura coherente. La migración, PHPCS, PHPStan y PHPUnit pasaron en Compose con PostgreSQL 16 (9 pruebas, 48 aserciones). El recorrido HTTP comprobó alta, consulta, asignación, liberación e historial. Chrome verificó navegación por teclado, foco y fechas legibles a 375 px sobre el entorno real de prueba. Próximo paso: comprobar DevSecOps en el [PR 3](https://github.com/magomez36/gym-cliente-servidor/pull/3), fusionar con squash y comenzar la SPEC 004 desde main actualizada. Se conserva la rama 003.
 
 ## SPEC 002 · Servicios integrada
 
