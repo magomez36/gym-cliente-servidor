@@ -7,6 +7,10 @@ use PDO;
 use PDOException;
 use Throwable;
 
+/**
+ * @phpstan-type LockerRow array{id: int, code: string, status: string, member_name: ?string, assignment_id: ?int}
+ * @phpstan-type HistoryRow array{member_name: string, assigned_at: string, released_at: ?string}
+ */
 final class Locker
 {
     private const CATALOG = "
@@ -14,10 +18,15 @@ final class Locker
             WHEN a.id IS NOT NULL THEN 'occupied'
             WHEN l.is_maintenance THEN 'maintenance'
             ELSE 'available'
-        END AS status, m.name AS member_name
+        END AS status, m.name AS member_name, a.id AS assignment_id
         FROM lockers l
         LEFT JOIN locker_assignments a ON a.locker_id = l.id AND a.released_at IS NULL
         LEFT JOIN members m ON m.id = a.member_id";
+
+    private const HISTORY = "
+        SELECT a.id, a.locker_id, m.name AS member_name, a.assigned_at, a.released_at
+        FROM locker_assignments a
+        JOIN members m ON m.id = a.member_id";
 
     private PDO $db;
 
@@ -26,7 +35,7 @@ final class Locker
         $this->db = Database::getInstance()->getConnection();
     }
 
-    /** @return list<array{id: int, code: string, status: string, member_name: ?string}> */
+    /** @return list<LockerRow> */
     public function search(string $query, string $status): array
     {
         $sql = 'SELECT * FROM (' . self::CATALOG . ') AS catalog WHERE strpos(lower(code), lower(:query)) > 0';
@@ -42,7 +51,7 @@ final class Locker
         return $stmt->fetchAll();
     }
 
-    /** @return array{id: int, code: string, status: string, member_name: ?string}|false */
+    /** @return LockerRow|false */
     public function find(int $id): array|false
     {
         $stmt = $this->db->prepare(self::CATALOG . ' WHERE l.id = :id');
@@ -50,17 +59,54 @@ final class Locker
         return $stmt->fetch();
     }
 
-    /** @return list<array{member_name: string, assigned_at: string, released_at: ?string}> */
+    /** @return list<HistoryRow> */
     public function history(int $id): array
     {
-        $sql = 'SELECT m.name AS member_name, a.assigned_at, a.released_at
-                FROM locker_assignments a
-                JOIN members m ON m.id = a.member_id
-                WHERE a.locker_id = :id
-                ORDER BY a.assigned_at DESC, a.id DESC';
+        $sql = 'SELECT member_name, assigned_at, released_at
+                FROM (' . self::HISTORY . ') AS h
+                WHERE h.locker_id = :id
+                ORDER BY h.assigned_at DESC, h.id DESC';
         $stmt = $this->db->prepare($sql);
         $stmt->execute(['id' => $id]);
         return $stmt->fetchAll();
+    }
+
+    /** @return array{locker: LockerRow, history: list<HistoryRow>}|false */
+    public function detail(int $id): array|false
+    {
+        $sql = 'SELECT catalog.*, h.member_name AS history_member_name, h.assigned_at, h.released_at
+                FROM (' . self::CATALOG . ' WHERE l.id = :id) AS catalog
+                LEFT JOIN (' . self::HISTORY . ') AS h ON h.locker_id = catalog.id
+                ORDER BY h.assigned_at DESC, h.id DESC';
+        $stmt = $this->db->prepare($sql);
+        $stmt->execute(['id' => $id]);
+        $rows = $stmt->fetchAll();
+        if ($rows === []) {
+            return false;
+        }
+
+        $first = $rows[0];
+        $history = [];
+        foreach ($rows as $row) {
+            if ($row['assigned_at'] !== null) {
+                $history[] = [
+                    'member_name' => $row['history_member_name'],
+                    'assigned_at' => $row['assigned_at'],
+                    'released_at' => $row['released_at'],
+                ];
+            }
+        }
+
+        return [
+            'locker' => [
+                'id' => $first['id'],
+                'code' => $first['code'],
+                'status' => $first['status'],
+                'member_name' => $first['member_name'],
+                'assignment_id' => $first['assignment_id'],
+            ],
+            'history' => $history,
+        ];
     }
 
     public function create(string $code): int
@@ -97,17 +143,17 @@ final class Locker
         });
     }
 
-    public function release(int $locker): void
+    public function release(int $locker, int $assignment): void
     {
-        $this->transaction(function () use ($locker): void {
+        $this->transaction(function () use ($locker, $assignment): void {
             $this->lockLocker($locker);
             $stmt = $this->db->prepare(
                 'UPDATE locker_assignments SET released_at = clock_timestamp()
-                 WHERE locker_id = :locker AND released_at IS NULL'
+                 WHERE locker_id = :locker AND id = :assignment AND released_at IS NULL'
             );
-            $stmt->execute(['locker' => $locker]);
+            $stmt->execute(['locker' => $locker, 'assignment' => $assignment]);
             if ($stmt->rowCount() !== 1) {
-                throw new DomainException('El casillero no tiene una asignación activa.');
+                throw new DomainException('La asignación indicada ya no está activa en este casillero.');
             }
         });
     }

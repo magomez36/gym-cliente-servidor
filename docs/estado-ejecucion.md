@@ -2,7 +2,7 @@
 
 ## SPEC 003 · Casilleros
 
-Rama activa `feature/spec-003-casilleros`, creada desde `main` en `5ba84b3cdb74d45acfeeed08000a16fed8d3973f`. Implementación inicial en `0450485`. La migración, PHPCS, PHPStan y PHPUnit pasaron en Compose con PostgreSQL 16 (9 pruebas, 42 aserciones iniciales). El flujo HTTP comprobó alta, consulta, asignación, liberación e historial. La revisión detectó que un formulario de devolución abierto antes de una reasignación podía cerrar la asignación nueva. Próximo paso: verificar la corrección con el ID de asignación y la ficha consistente, repetir el recorrido y abrir el PR.
+Rama activa `feature/spec-003-casilleros`, creada desde `main` en `5ba84b3cdb74d45acfeeed08000a16fed8d3973f`. Implementación inicial en `0450485`, guion y checkpoint en `5ba430d`. Se corrigió la devolución obsoleta al exigir el ID de asignación y consultar estado e historial en una sola sentencia. La migración, PHPCS, PHPStan y PHPUnit pasaron en Compose con PostgreSQL 16 (9 pruebas, 48 aserciones). El recorrido HTTP actualizado comprobó alta, consulta, asignación, liberación e historial. Próximo paso: completar la revisión final, abrir el PR y comprobar DevSecOps.
 
 ## SPEC 002 · Servicios integrada
 

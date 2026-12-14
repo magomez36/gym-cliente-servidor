@@ -2,24 +2,26 @@
 
 <h2 id="lockers-heading">Casilleros</h2>
 
-<form method="post" action="/index.php?controller=locker&amp;action=store" class="form"
-      aria-labelledby="locker-create-heading">
-    <?= csrfField() ?>
-    <h3 id="locker-create-heading">Registrar casillero</h3>
-    <div class="form-group">
-        <label for="code">Código</label>
-        <input type="text" id="code" name="code" value="<?= e($code) ?>" maxlength="<?= e($codeLimit) ?>" required
-               <?= $formError !== '' ? 'class="error" aria-invalid="true" aria-describedby="code-error"' : '' ?>>
-        <?php if ($formError !== '') : ?>
-            <p class="error-message" id="code-error" role="alert"><?= e($formError) ?></p>
-        <?php endif; ?>
-    </div>
-    <div class="form-actions">
-        <button type="submit" class="btn btn-primary">Registrar casillero</button>
-    </div>
-</form>
+<details class="form" <?= $formError !== '' ? 'open' : '' ?>>
+    <summary id="locker-create-heading">Registrar casillero</summary>
+    <form method="post" action="/index.php?controller=locker&amp;action=store" aria-labelledby="locker-create-heading">
+        <?= csrfField() ?>
+        <div class="form-group">
+            <label for="code">Código</label>
+            <input type="text" id="code" name="code" value="<?= e($code) ?>" maxlength="<?= e($codeLimit) ?>" required
+                   <?= $formError !== '' ? 'class="error" aria-invalid="true" aria-describedby="code-error"' : '' ?>>
+            <?php if ($formError !== '') : ?>
+                <p class="error-message" id="code-error" role="alert"><?= e($formError) ?></p>
+            <?php endif; ?>
+        </div>
+        <div class="form-actions">
+            <button type="submit" class="btn btn-primary">Registrar casillero</button>
+        </div>
+    </form>
+</details>
 
-<form method="get" action="/index.php" class="form" aria-label="Filtrar casilleros">
+<h3 id="locker-filters-heading">Filtrar casilleros</h3>
+<form method="get" action="/index.php" class="form" aria-labelledby="locker-filters-heading">
     <input type="hidden" name="controller" value="locker">
     <div class="form-group">
         <label for="q">Buscar por código</label>

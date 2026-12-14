@@ -33,22 +33,31 @@ final class LockerTest extends TestCase
             $b = $lockers->create('A-02');
 
             $lockers->assign($a, $first);
-            self::assertSame('occupied', $lockers->find($a)['status']);
+            $current = $lockers->find($a);
+            self::assertIsArray($current);
+            self::assertSame('occupied', $current['status']);
+            $firstAssignment = $current['assignment_id'];
             $this->assertRejected(fn () => $lockers->assign($a, $second));
             $this->assertRejected(fn () => $lockers->assign($b, $first));
             $this->assertRejected(fn () => $lockers->setMaintenance($a, true));
 
-            $lockers->release($a);
+            $lockers->release($a, $firstAssignment);
             self::assertSame('available', $lockers->find($a)['status']);
             self::assertNotNull($lockers->history($a)[0]['released_at']);
-            $this->assertRejected(fn () => $lockers->release($a));
+            $this->assertRejected(fn () => $lockers->release($a, $firstAssignment));
 
             $lockers->setMaintenance($a, true);
             self::assertSame($a, $lockers->search('A-01', 'maintenance')[0]['id']);
             $this->assertRejected(fn () => $lockers->assign($a, $second));
             $lockers->setMaintenance($a, false);
             $lockers->assign($a, $second);
-            self::assertCount(2, $lockers->history($a));
+            $this->assertRejected(fn () => $lockers->release($a, $firstAssignment));
+            $detail = $lockers->detail($a);
+            self::assertIsArray($detail);
+            self::assertSame('occupied', $detail['locker']['status']);
+            self::assertSame('Segundo miembro', $detail['locker']['member_name']);
+            self::assertCount(2, $detail['history']);
+            self::assertNull($detail['history'][0]['released_at']);
         } finally {
             if ($db->inTransaction()) {
                 $db->rollBack();

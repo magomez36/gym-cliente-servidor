@@ -14,7 +14,7 @@
 
 ## Casos límite
 
-Código repetido con otra capitalización, casillero ocupado o en mantenimiento, miembro con otra asignación, doble liberación y mantenimiento solicitado mientras está ocupado.
+Código repetido con otra capitalización, casillero ocupado o en mantenimiento, miembro con otra asignación, doble liberación, liberación de un formulario que quedó abierto antes de una reasignación y mantenimiento solicitado mientras está ocupado.
 
 ## Éxito y terminado
 

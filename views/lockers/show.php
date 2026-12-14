@@ -1,4 +1,10 @@
-<?php require __DIR__ . '/../layouts/header.php'; ?>
+<?php
+
+$utc = new DateTimeZone('UTC');
+$formatDate = static fn (string $value): string => (new DateTimeImmutable($value))->setTimezone($utc)
+    ->format('d/m/Y H:i:s');
+require __DIR__ . '/../layouts/header.php';
+?>
 
 <h2>Casillero <?= e($locker['code']) ?></h2>
 
@@ -48,13 +54,14 @@
 <?php endif; ?>
 
 <div class="actions">
-    <?php if ($locker['status'] === 'occupied') : ?>
+    <?php if ($locker['status'] === 'occupied' && $locker['assignment_id'] !== null) : ?>
         <form method="post" action="/index.php?controller=locker&amp;action=release">
             <?= csrfField() ?>
             <input type="hidden" name="id" value="<?= e($id) ?>">
+            <input type="hidden" name="assignment_id" value="<?= e($locker['assignment_id']) ?>">
             <button type="submit" class="btn btn-primary">Liberar casillero</button>
         </form>
-    <?php else : ?>
+    <?php elseif ($locker['status'] !== 'occupied') : ?>
         <?php $inMaintenance = $locker['status'] === 'maintenance'; ?>
         <form method="post" action="/index.php?controller=locker&amp;action=maintenance">
             <?= csrfField() ?>
@@ -72,8 +79,8 @@
     <thead>
         <tr>
             <th scope="col">Miembro</th>
-            <th scope="col">Asignación</th>
-            <th scope="col">Liberación</th>
+            <th scope="col">Asignación (UTC)</th>
+            <th scope="col">Liberación (UTC)</th>
         </tr>
     </thead>
     <tbody>
@@ -85,8 +92,11 @@
         <?php foreach ($history as $assignment) : ?>
             <tr>
                 <td><?= e($assignment['member_name']) ?></td>
-                <td><?= e($assignment['assigned_at']) ?></td>
-                <td><?= e($assignment['released_at'] ?? 'Asignación vigente') ?></td>
+                <td><?= e($formatDate($assignment['assigned_at'])) ?></td>
+                <td>
+                    <?= $assignment['released_at'] === null
+                        ? 'Asignación vigente' : e($formatDate($assignment['released_at'])) ?>
+                </td>
             </tr>
         <?php endforeach; ?>
     </tbody>

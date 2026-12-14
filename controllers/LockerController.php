@@ -85,7 +85,14 @@ final class LockerController
     public function release(): void
     {
         $id = $this->requireId($_POST['id'] ?? null);
-        $this->changeLocker($id, fn () => $this->model->release($id));
+        $assignmentId = $_POST['assignment_id'] ?? null;
+        if (!is_string($assignmentId) || !validId($assignmentId)) {
+            $this->showLocker($id, 'Selecciona una asignación válida para liberar el casillero.', 422);
+            return;
+        }
+
+        $assignmentId = (int) $assignmentId;
+        $this->changeLocker($id, fn () => $this->model->release($id, $assignmentId));
     }
 
     public function maintenance(): void
@@ -130,12 +137,12 @@ final class LockerController
 
     private function showLocker(int $id, string $formError = '', int $response = 200, ?int $memberId = null): void
     {
-        $locker = $this->model->find($id);
-        if ($locker === false) {
+        $detail = $this->model->detail($id);
+        if ($detail === false) {
             abortRequest(404, 'El casillero no existe.');
         }
 
-        $history = $this->model->history($id);
+        ['locker' => $locker, 'history' => $history] = $detail;
         $members = [];
         if ($locker['status'] === 'available') {
             $members = array_filter(
