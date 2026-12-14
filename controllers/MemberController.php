@@ -67,7 +67,10 @@ class MemberController
             $deleted = $this->model->delete((int) $_POST['id']);
         } catch (PDOException $error) {
             if (in_array($error->getCode(), ['23503', '23001'], true)) {
-                abortRequest(409, 'El miembro tiene pagos registrados y su historial debe conservarse.');
+                abortRequest(
+                    409,
+                    'El miembro tiene registros asociados. Puedes cambiar su estado para conservar el historial.'
+                );
             }
 
             throw $error;

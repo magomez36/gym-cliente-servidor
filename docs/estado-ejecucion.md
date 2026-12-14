@@ -1,8 +1,12 @@
 # Estado de ejecución
 
-## SPEC 002 · Servicios
+## SPEC 003 · Casilleros
 
-Rama activa `feature/spec-002-servicios`, creada desde `main` en `5f7eb58100d9ceee4c20b82ccf8842fde9de3865`. Commit de funcionalidad: `a4f2fb2`. Pasaron PHPCS, PHPStan y PHPUnit (8 pruebas, 31 aserciones) en Docker Compose con PostgreSQL 16. El recorrido HTTP comprobó alta, detalle, edición, búsqueda, filtros, desactivación y reactivación. Se corrigieron los hallazgos de PHPCS y finales de línea. La revisión independiente en Chrome verificó 320, 375 y 1280 px, foco, teclado y contraste de texto de 6,51:1 en la muestra. Quedan pendientes otros navegadores y lectores de pantalla. Siguiente paso: publicar, verificar CI y fusionar conservando la rama.
+Rama activa `feature/spec-003-casilleros`, creada desde `main` en `5ba84b3cdb74d45acfeeed08000a16fed8d3973f`. La revisión independiente cerró el riesgo de devolución obsoleta en `c4ee452` con un ID de asignación y una lectura coherente. La migración, PHPCS, PHPStan y PHPUnit pasaron en Compose con PostgreSQL 16 (9 pruebas, 48 aserciones). El recorrido HTTP comprobó alta, consulta, asignación, liberación e historial. Chrome verificó navegación por teclado, foco y fechas legibles a 375 px sobre el entorno real de prueba. Próximo paso: comprobar DevSecOps en el [PR 3](https://github.com/magomez36/gym-cliente-servidor/pull/3), fusionar con squash y comenzar la SPEC 004 desde main actualizada. Se conserva la rama 003.
+
+## SPEC 002 · Servicios integrada
+
+[PR 2](https://github.com/magomez36/gym-cliente-servidor/pull/2) fusionado en `5ba84b3`. La rama `feature/spec-002-servicios` sigue en local y origin en `e68cf41d71135223e8dd04fc76f0e38d4254ece0`. Pasaron PHPCS, PHPStan y PHPUnit (8 pruebas, 31 aserciones) con PostgreSQL 16. El recorrido HTTP comprobó alta, detalle, edición, búsqueda, filtros, desactivación y reactivación. Chrome verificó 320, 375 y 1280 px, navegación por teclado, foco y contraste mínimo de texto de 6,51:1 en la muestra. [DevSecOps del PR 2](https://github.com/magomez36/gym-cliente-servidor/actions/runs/49224861029)
 
 ## SPEC 001 · Fundación integrada
 
@@ -11,3 +15,5 @@ Rama activa `feature/spec-002-servicios`, creada desde `main` en `5f7eb58100d9ce
 El CI del último commit `fb94a47` pasó sintaxis, PHPCS, PHPStan, PHPUnit, controles HTTP, Gitleaks, Semgrep y arranque desde el paquete extraído. PHPUnit ejecutó 6 pruebas y 20 aserciones en la verificación local equivalente. La revisión del catálogo original cubrió migración en PostgreSQL 18, flujo HTTP y teclado a 375 px. [DevSecOps del PR 1](https://github.com/magomez36/gym-cliente-servidor/actions/runs/49222472099)
 
 Se usaron los equivalentes Bash de Spec Kit 1.4.3 porque la política PowerShell restringe la ejecución de archivos. Se documentó la demostración física con dos IP. Aún falta capturarla desde un segundo equipo.
+
+El [guion de cinco minutos](evidencias-video.md) documenta los controles y resultados reales de ambos PR, los estados omitidos por condición y las capturas que se deben preparar.

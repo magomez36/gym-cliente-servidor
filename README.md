@@ -19,4 +19,4 @@ Instala PHP con PDO PostgreSQL, Composer y PostgreSQL. Crea un usuario local con
 
 Para HTTP local exporta `APP_SECURE_COOKIE=0` antes de arrancar PHP. Para una base existente, realiza una copia de seguridad y vuelve a aplicar `database/schema.sql` con `ON_ERROR_STOP=1`. En Compose ejecuta `docker compose exec db sh -c 'psql -U "$POSTGRES_USER" -d "$POSTGRES_DB" -v ON_ERROR_STOP=1 -f /docker-entrypoint-initdb.d/001-schema.sql'`. El archivo declara cambios transaccionales y preserva los registros existentes.
 
-Consulta [dos nodos](docs/despliegue-dos-nodos.md), [DevSecOps](DEVSECOPS.md) y [roadmap](plan.md).
+Consulta [dos nodos](docs/despliegue-dos-nodos.md), [DevSecOps](DEVSECOPS.md), [evidencias para el video](docs/evidencias-video.md) y [roadmap](plan.md).
