@@ -1,8 +1,12 @@
 # Estado de ejecución
 
-## SPEC 005 · Alimentación
+## SPEC 006 · Accesos
 
-Rama activa `feature/spec-005-dietas-semanales` desde `e799f52`. Implementación inicial respaldada en `d73dfd0`. La revisión motivó validar la precisión antes de persistir y ampliar la prueba del orden de comidas. Migración, PHPCS, PHPStan y PHPUnit pasaron con PostgreSQL 16 (20 pruebas, 95 aserciones). HTTP verificó alta, registro decimal, asignación y consulta. Chrome verificó las vistas, teclado, foco y contraste a 375 px. Siguiente paso: comprobar DevSecOps del PR y fusionar con squash antes de SPEC 006.
+Rama activa `feature/spec-006-accesos` desde `95256409d6481c3ac0898aa121678c3693a1da4d`. Migración, PHPCS, PHPStan y PHPUnit pasaron con PostgreSQL 16 (21 pruebas, 114 aserciones). El recorrido HTTP verificó pago vigente, búsqueda, entrada, salida y filtro de historial con usuario registrado. Siguiente paso: cerrar revisión independiente y navegador, publicar el PR y comprobar DevSecOps.
+
+## SPEC 005 · Alimentación integrada
+
+[PR 5](https://github.com/magomez36/gym-cliente-servidor/pull/5) fusionado en `9525640`. Se conserva la rama. La revisión comprobó la precisión decimal y el orden de comidas. Pasaron migración, PHPCS, PHPStan, PHPUnit (20 pruebas, 95 aserciones), recorrido HTTP y revisión a 375 px. [DevSecOps del PR 5](https://github.com/magomez36/gym-cliente-servidor/actions/runs/49322433452)
 
 ## SPEC 004 · Rutinas integrada
 
